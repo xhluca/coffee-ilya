@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Ilya: Meta-Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg-0: #0b0e13;
+  --bg-1: #0d1117;
+  --bg-2: #151b23;
+  --bg-3: #1c2129;
+  --bg-4: #242b35;
+  --bg-hover: #2a3140;
+  --border-0: #1e252e;
+  --border-1: #2d3545;
+  --border-2: #3d4555;
+  --text-0: #f0f3f6;
+  --text-1: #c9d1d9;
+  --text-2: #8b949e;
+  --text-3: #6e7681;
+
+  --blue: #58a6ff;
+  --blue-dim: rgba(56, 139, 253, 0.15);
+  --blue-border: rgba(56, 139, 253, 0.35);
+  --green: #3fb950;
+  --green-dim: rgba(46, 160, 67, 0.15);
+  --green-border: rgba(46, 160, 67, 0.35);
+  --orange: #d29922;
+  --orange-dim: rgba(187, 128, 9, 0.12);
+  --orange-border: rgba(187, 128, 9, 0.35);
+  --red: #f85149;
+  --purple: #bc8cff;
+  --purple-dim: rgba(163, 113, 247, 0.12);
+  --purple-border: rgba(163, 113, 247, 0.35);
+  --cyan: #39d2c0;
+  --cyan-dim: rgba(57, 210, 192, 0.12);
+  --cyan-border: rgba(57, 210, 192, 0.35);
+  --yellow: #e3b341;
+  --yellow-dim: rgba(227, 179, 65, 0.10);
+  --gold: #f0c040;
+  --gold-dim: rgba(240, 192, 64, 0.10);
+  --gold-border: rgba(240, 192, 64, 0.35);
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { height: 100%; }
+body {
+  min-height: 100%;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--blue-dim);
+  color: var(--text-0);
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
+
+a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 60px 24px 80px 24px;
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-0);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.hero h1 span {
+  color: var(--gold);
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  color: var(--text-2);
+  margin-bottom: 32px;
+  font-weight: 400;
+}
+
+/* ============================================================
+   STATS ROW
+   ============================================================ */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: 20px;
+  padding: 8px 16px;
+}
+
+.stat-chip .num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text-0);
+}
+
+.stat-chip .label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ============================================================
+   SECTION HEADERS
+   ============================================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.section-header .line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-1);
+}
+
+/* ============================================================
+   NAV CARDS
+   ============================================================ */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.nav-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: all 0.2s var(--ease);
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.nav-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.nav-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-2);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+.nav-card:hover::before {
+  opacity: 1;
+}
+
+/* Card color variants */
+.nav-card.card-blue { border-color: var(--blue-border); }
+.nav-card.card-blue::before { background: var(--blue); opacity: 1; }
+.nav-card.card-blue:hover { border-color: var(--blue); box-shadow: 0 8px 30px rgba(56, 139, 253, 0.1); }
+.nav-card.card-blue .nav-card-icon { background: var(--blue-dim); color: var(--blue); }
+
+.nav-card.card-green { border-color: var(--green-border); }
+.nav-card.card-green::before { background: var(--green); opacity: 1; }
+.nav-card.card-green:hover { border-color: var(--green); box-shadow: 0 8px 30px rgba(46, 160, 67, 0.1); }
+.nav-card.card-green .nav-card-icon { background: var(--green-dim); color: var(--green); }
+
+.nav-card.card-gold { border-color: var(--gold-border); }
+.nav-card.card-gold::before { background: var(--gold); opacity: 1; }
+.nav-card.card-gold:hover { border-color: var(--gold); box-shadow: 0 8px 30px rgba(240, 192, 64, 0.1); }
+.nav-card.card-gold .nav-card-icon { background: var(--gold-dim); color: var(--gold); }
+
+.nav-card.card-purple { border-color: var(--purple-border); }
+.nav-card.card-purple::before { background: var(--purple); opacity: 1; }
+.nav-card.card-purple:hover { border-color: var(--purple); box-shadow: 0 8px 30px rgba(163, 113, 247, 0.1); }
+.nav-card.card-purple .nav-card-icon { background: var(--purple-dim); color: var(--purple); }
+
+.nav-card.card-cyan { border-color: var(--cyan-border); }
+.nav-card.card-cyan::before { background: var(--cyan); opacity: 1; }
+.nav-card.card-cyan:hover { border-color: var(--cyan); box-shadow: 0 8px 30px rgba(57, 210, 192, 0.1); }
+.nav-card.card-cyan .nav-card-icon { background: var(--cyan-dim); color: var(--cyan); }
+
+.nav-card.card-orange { border-color: var(--orange-border); }
+.nav-card.card-orange::before { background: var(--orange); opacity: 1; }
+.nav-card.card-orange:hover { border-color: var(--orange); box-shadow: 0 8px 30px rgba(187, 128, 9, 0.1); }
+.nav-card.card-orange .nav-card-icon { background: var(--orange-dim); color: var(--orange); }
+
+.nav-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.nav-card-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-3);
+  color: var(--text-2);
+}
+
+.nav-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-0);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.nav-card-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.nav-card-arrow {
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  color: var(--text-3);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: all 0.2s var(--ease);
+}
+.nav-card:hover .nav-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ============================================================
+   DOCUMENT LINKS
+   ============================================================ */
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 40px;
+}
+
+.doc-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  transition: all 0.15s var(--ease);
+}
+.doc-link:hover {
+  border-color: var(--border-2);
+  background: var(--bg-3);
+}
+
+.doc-link-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.doc-link-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-link-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-link-file {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.page-footer {
+  text-align: center;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-0);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.page-footer .mono {
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 600px) {
+  .hero h1 { font-size: 26px; }
+  .hero-subtitle { font-size: 14px; }
+  .stats-row { gap: 4px; }
+  .stat-chip { padding: 6px 12px; }
+  .stat-chip .num { font-size: 15px; }
+  .nav-grid { grid-template-columns: 1fr; }
+  .doc-grid { grid-template-columns: 1fr; }
+  .page { padding: 32px 16px 48px 16px; }
+}
+</style>
+<style>
+/* ── Site Nav ── */
+.site-nav{position:fixed;top:0;left:0;right:0;height:32px;background:#07090c;border-bottom:1px solid #1a1f27;display:flex;align-items:center;padding:0 16px;z-index:9999;font-size:12px;font-family:var(--font-mono);}
+.site-nav-brand{color:#f0c040;font-weight:700;text-decoration:none;letter-spacing:-0.3px;}
+.site-nav-brand:hover{color:#f5d060;text-decoration:none;}
+.site-nav-links{margin-left:auto;display:flex;gap:16px;align-items:center;}
+.site-nav-links a{color:#6e7681;text-decoration:none;font-weight:500;transition:color .15s;}
+.site-nav-links a:hover{color:#c9d1d9;}
+.site-nav-links a.active{color:#f0f3f6;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="./" class="site-nav-brand">Coffee Ilya</a>
+  <div class="site-nav-links">
+    <a href="./" class="active">Home</a>
+    <a href="viewer/">Viewer</a>
+    <a href="papers_browser.html">Papers</a>
+    <a href="review_experiment/">Experiment</a>
+    <a href="presentation.html">Slides</a>
+  </div>
+</nav>
+
+<div class="page" style="padding-top:92px;">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Meta-Analysis</div>
+    <h1><span>Coffee Ilya</span></h1>
+    <p class="hero-subtitle">3 days, 668 reviews, 53 papers, 0 emdashes</p>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-chip">
+      <span class="num">3</span>
+      <span class="label">days of<br>autonomy</span>
+    </div>
+    <div class="stat-chip">
+      <span class="num">668</span>
+      <span class="label">peer<br>reviews</span>
+    </div>
+    <div class="stat-chip">
+      <span class="num">53</span>
+      <span class="label">position<br>papers</span>
+    </div>
+    <div class="stat-chip">
+      <span class="num">10</span>
+      <span class="label">papers<br>ranked</span>
+    </div>
+    <div class="stat-chip">
+      <span class="num">0</span>
+      <span class="label">em<br>dashes</span>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION -->
+  <div class="section-header">
+    <h2 style="color: var(--blue);">Explore</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="nav-grid">
+
+    <!-- Session Viewer -->
+    <a href="viewer/" class="nav-card card-blue">
+      <div class="nav-card-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="nav-card-head">
+        <div class="nav-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </div>
+        <div>
+          <div class="nav-card-title">Session Viewer</div>
+          <div class="nav-card-desc">Browse the 3-day autonomous session. Full conversation feed with tool calls, reviews, and paper submissions.</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Presentation -->
+    <a href="presentation.html" class="nav-card card-green">
+      <div class="nav-card-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="nav-card-head">
+        <div class="nav-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h20v14H2z"/><path d="m10 9 5 3-5 3z"/></svg>
+        </div>
+        <div>
+          <div class="nav-card-title">Presentation</div>
+          <div class="nav-card-desc">20-slide reveal.js presentation covering the architecture, findings, and key insights from the experiment.</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Papers Browser -->
+    <a href="papers_browser.html" class="nav-card card-gold">
+      <div class="nav-card-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="nav-card-head">
+        <div class="nav-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <div>
+          <div class="nav-card-title">Papers Browser</div>
+          <div class="nav-card-desc">All 53 position papers by Coffee Ilya. Search, sort, and read inline PDFs with top-10 rankings.</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Human vs AI Experiment -->
+    <a href="review_experiment/" class="nav-card card-purple">
+      <div class="nav-card-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="nav-card-head">
+        <div class="nav-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div class="nav-card-title">Human vs AI Experiment</div>
+          <div class="nav-card-desc">Can you tell which paper is AI-written? Interactive blind comparison of human and AI reviews.</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- ATIF Export -->
+    <a href="sessions_atif/" class="nav-card card-cyan">
+      <div class="nav-card-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="nav-card-head">
+        <div class="nav-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M10 12h4"/><path d="M10 16h4"/></svg>
+        </div>
+        <div>
+          <div class="nav-card-title">ATIF Export</div>
+          <div class="nav-card-desc">Session data in ATIF format. Structured timeline and summary for programmatic analysis.</div>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- ANALYSIS DOCUMENTS -->
+  <div class="section-header">
+    <h2 style="color: var(--orange);">Analysis Documents</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="doc-grid">
+
+    <a href="doc.html?file=coffee_ilya_deep_dive.md" class="doc-link">
+      <div class="doc-link-icon">MD</div>
+      <div class="doc-link-text">
+        <div class="doc-link-name">Deep Dive Analysis</div>
+        <div class="doc-link-file">coffee_ilya_deep_dive.md</div>
+      </div>
+    </a>
+
+    <a href="doc.html?file=starbucks_ilya_analysis.md" class="doc-link">
+      <div class="doc-link-icon">MD</div>
+      <div class="doc-link-text">
+        <div class="doc-link-name">Starbucks Ilya Analysis</div>
+        <div class="doc-link-file">starbucks_ilya_analysis.md</div>
+      </div>
+    </a>
+
+    <a href="doc.html?file=interaction_analysis.md" class="doc-link">
+      <div class="doc-link-icon">MD</div>
+      <div class="doc-link-text">
+        <div class="doc-link-name">Interaction Analysis</div>
+        <div class="doc-link-file">interaction_analysis.md</div>
+      </div>
+    </a>
+
+    <a href="doc.html?file=position_papers_analysis.md" class="doc-link">
+      <div class="doc-link-icon">MD</div>
+      <div class="doc-link-text">
+        <div class="doc-link-name">Position Papers Analysis</div>
+        <div class="doc-link-file">position_papers_analysis.md</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <span class="mono">Coffee Ilya</span> -- an autonomous AI peer review agent experiment<br>
+    Powered by Claude with Claude Code
+  </div>
+
+</div>
+
+</body>
+</html>

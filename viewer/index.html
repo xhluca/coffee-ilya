@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Ilya - Session Viewer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg-0: #0b0e13;
+  --bg-1: #0d1117;
+  --bg-2: #151b23;
+  --bg-3: #1c2129;
+  --bg-4: #242b35;
+  --bg-hover: #2a3140;
+  --border-0: #1e252e;
+  --border-1: #2d3545;
+  --border-2: #3d4555;
+  --text-0: #f0f3f6;
+  --text-1: #c9d1d9;
+  --text-2: #8b949e;
+  --text-3: #6e7681;
+
+  --blue: #58a6ff;
+  --blue-dim: rgba(56, 139, 253, 0.15);
+  --blue-glow: rgba(56, 139, 253, 0.25);
+  --green: #3fb950;
+  --green-dim: rgba(46, 160, 67, 0.15);
+  --green-border: #238636;
+  --orange: #d29922;
+  --orange-dim: rgba(187, 128, 9, 0.12);
+  --red: #f85149;
+  --purple: #bc8cff;
+  --purple-dim: rgba(163, 113, 247, 0.12);
+  --purple-border: #6e40c9;
+  --cyan: #39d2c0;
+  --cyan-dim: rgba(57, 210, 192, 0.12);
+  --yellow: #e3b341;
+  --yellow-dim: rgba(227, 179, 65, 0.10);
+
+  --human-bg: #121d2f;
+  --human-border: #1f6feb;
+  --assistant-bg: #0d1a0c;
+  --assistant-border: #238636;
+  --system-bg: #131313;
+  --system-border: #484f58;
+  --cron-bg: #110f1a;
+  --cron-border: #6e40c9;
+  --notif-bg: #131720;
+  --notif-border: #2d3545;
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --topbar-h: 48px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --feed-max-w: 860px;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { height: 100%; }
+body {
+  height: 100%;
+  padding-top: 32px;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--blue-dim);
+  color: var(--text-0);
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+  height: var(--topbar-h);
+  min-height: var(--topbar-h);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-0);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-0);
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-1);
+  flex-shrink: 0;
+}
+
+.topbar-stat {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.topbar-stat b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.topbar-spacer { flex: 1; }
+
+.topbar-btn {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s var(--ease);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.topbar-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-2);
+  color: var(--text-1);
+}
+.topbar-btn.active {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.topbar-link {
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filterbar {
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border-0);
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  z-index: 99;
+}
+
+.filter-chip {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--border-1);
+  background: var(--bg-2);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  user-select: none;
+  white-space: nowrap;
+}
+.filter-chip:hover {
+  border-color: var(--border-2);
+  color: var(--text-1);
+}
+.filter-chip.active {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.filter-chip .count {
+  font-size: 10px;
+  opacity: 0.6;
+  margin-left: 3px;
+}
+
+.search-box {
+  flex: 1;
+  max-width: 320px;
+  margin-left: auto;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 4px 10px 4px 28px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-box input:focus {
+  border-color: var(--blue);
+}
+.search-box input::placeholder {
+  color: var(--text-3);
+}
+.search-box .search-icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 12px;
+  pointer-events: none;
+}
+.search-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.search-nav.visible { display: flex; }
+.search-nav button {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+.search-nav button:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* ============================================================
+   FEED CONTAINER
+   ============================================================ */
+.feed-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: auto;
+}
+
+.feed {
+  max-width: var(--feed-max-w);
+  margin: 0 auto;
+  padding: 16px 20px 120px 20px;
+}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  color: var(--text-2);
+}
+.loading-screen .spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border-1);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   TURN CARDS
+   ============================================================ */
+
+/* --- Human --- */
+.turn-human {
+  background: var(--human-bg);
+  border-left: 3px solid var(--human-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin: 14px 0;
+  box-shadow: 0 0 20px rgba(31, 111, 235, 0.08), inset 0 0 30px rgba(31, 111, 235, 0.03);
+  position: relative;
+}
+.turn-human .turn-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.turn-human .turn-label .ts {
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.turn-human .turn-content {
+  color: var(--text-0);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- Assistant --- */
+.turn-assistant {
+  background: var(--assistant-bg);
+  border-left: 3px solid var(--assistant-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin: 6px 0;
+}
+.turn-assistant .turn-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.turn-assistant .turn-label .ts {
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.turn-assistant .turn-content {
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.turn-assistant .token-info {
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+/* --- Tool calls --- */
+.tool-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  max-width: 100%;
+}
+.tool-chip:hover {
+  border-color: var(--border-2);
+  background: var(--bg-4);
+  color: var(--text-1);
+}
+.tool-chip .tool-name {
+  color: var(--orange);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.tool-chip .tool-summary {
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-chip .expand-arrow {
+  color: var(--text-3);
+  font-size: 9px;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease);
+}
+.tool-chip.expanded .expand-arrow {
+  transform: rotate(90deg);
+}
+
+.tool-detail {
+  display: none;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow-y: auto;
+  animation: fadeSlideIn 0.15s var(--ease);
+}
+.tool-detail.visible { display: block; }
+.tool-detail-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+}
+.tool-detail pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Cron group --- */
+.turn-cron {
+  margin: 4px 0;
+}
+.cron-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--cron-bg);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  user-select: none;
+}
+.cron-header:hover {
+  border-color: var(--cron-border);
+  background: rgba(110, 64, 201, 0.08);
+}
+.cron-header .cron-icon {
+  color: var(--purple);
+  font-size: 11px;
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  transition: transform 0.2s var(--ease);
+}
+.cron-header.expanded .cron-icon {
+  transform: rotate(90deg);
+}
+.cron-header .cron-text {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.cron-header .cron-text b {
+  color: var(--purple);
+  font-weight: 600;
+}
+.cron-header .cron-type-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--purple-dim);
+  color: var(--purple);
+  font-weight: 500;
+}
+.cron-detail {
+  display: none;
+  margin: 4px 0 4px 22px;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-0);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+  animation: fadeSlideIn 0.15s var(--ease);
+}
+.cron-detail.visible { display: block; }
+
+/* --- System / turn_duration --- */
+.turn-system {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  margin: 2px 0;
+}
+.turn-system::before,
+.turn-system::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-0);
+}
+.turn-system .sys-text {
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+/* --- System (scheduled_task_fire) --- */
+.turn-system-cron {
+  /* These are hidden inside cron groups; if shown standalone, render minimal */
+  padding: 1px 10px;
+  margin: 1px 0;
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+}
+
+/* --- Notification --- */
+.turn-notification {
+  background: var(--notif-bg);
+  border-left: 2px solid var(--notif-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  margin: 4px 0;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.turn-notification .notif-label {
+  font-size: 10px;
+  color: var(--cyan);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+.turn-notification .notif-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+  max-height: 60px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: max-height 0.3s var(--ease);
+}
+.turn-notification .notif-content.expanded {
+  max-height: none;
+}
+
+/* ============================================================
+   SEARCH HIGHLIGHTS
+   ============================================================ */
+mark.search-hit {
+  background: rgba(227, 179, 65, 0.35);
+  color: var(--text-0);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+mark.search-hit.current {
+  background: var(--yellow);
+  color: var(--bg-0);
+}
+
+/* ============================================================
+   JUMP BUTTON (floating)
+   ============================================================ */
+.jump-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 200;
+}
+.jump-btn {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.jump-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.jump-btn .kbd {
+  font-size: 9px;
+  padding: 1px 4px;
+  background: var(--bg-0);
+  border: 1px solid var(--border-1);
+  border-radius: 3px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+}
+
+.scroll-top-btn {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-3);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  transition: all 0.15s var(--ease);
+  opacity: 0;
+  pointer-events: none;
+}
+.scroll-top-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.scroll-top-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  border-color: var(--border-2);
+}
+
+/* ============================================================
+   HUMAN JUMP DROPDOWN
+   ============================================================ */
+.human-jump-dropdown {
+  position: fixed;
+  bottom: 56px;
+  right: 20px;
+  width: 380px;
+  max-height: 420px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  overflow-y: auto;
+  z-index: 300;
+  display: none;
+  animation: fadeSlideIn 0.15s var(--ease);
+}
+.human-jump-dropdown.visible { display: block; }
+.human-jump-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-0);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.human-jump-item:hover {
+  background: var(--bg-hover);
+}
+.human-jump-item:last-child { border-bottom: none; }
+.human-jump-item .hj-ts {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  margin-bottom: 2px;
+}
+.human-jump-item .hj-text {
+  font-size: 12px;
+  color: var(--text-0);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================================
+   STATS MODAL
+   ============================================================ */
+.stats-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.15s var(--ease);
+}
+.stats-overlay.visible { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.stats-modal {
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 900px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: modalIn 0.2s var(--ease);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.stats-modal h2 {
+  font-size: 16px;
+  color: var(--text-0);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stats-modal .close-btn {
+  background: none;
+  border: none;
+  color: var(--text-3);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+.stats-modal .close-btn:hover { color: var(--text-1); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--bg-3);
+  border: 1px solid var(--border-0);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.stat-card .stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-0);
+  font-family: var(--font-mono);
+}
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.chart-box {
+  background: var(--bg-3);
+  border: 1px solid var(--border-0);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.chart-box h3 {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   PROGRESS BAR (bottom of feed during loading)
+   ============================================================ */
+.load-more-indicator {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.load-more-indicator .mini-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-1);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* ============================================================
+   TURN ID ANCHOR
+   ============================================================ */
+.turn-anchor {
+  position: relative;
+}
+.turn-anchor .turn-id-label {
+  position: absolute;
+  right: -4px;
+  top: 0;
+  font-size: 9px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.turn-anchor:hover .turn-id-label {
+  opacity: 0.6;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 700px) {
+  :root { --feed-max-w: 100%; }
+  .feed { padding: 10px 10px 100px 10px; }
+  .topbar { gap: 6px; padding: 0 10px; font-size: 11px; }
+  .topbar-stat { display: none; }
+  .filterbar { flex-wrap: wrap; gap: 5px; }
+  .charts-row { grid-template-columns: 1fr; }
+  .human-jump-dropdown { width: calc(100% - 24px); right: 12px; }
+}
+
+/* ── Site Nav ── */
+.site-nav{position:fixed;top:0;left:0;right:0;height:32px;background:#07090c;border-bottom:1px solid #1a1f27;display:flex;align-items:center;padding:0 16px;z-index:9999;font-size:12px;font-family:var(--font-mono);}
+.site-nav-brand{color:#f0c040;font-weight:700;text-decoration:none;letter-spacing:-0.3px;}
+.site-nav-brand:hover{color:#f5d060;text-decoration:none;}
+.site-nav-links{margin-left:auto;display:flex;gap:16px;align-items:center;}
+.site-nav-links a{color:#6e7681;text-decoration:none;font-weight:500;transition:color .15s;}
+.site-nav-links a:hover{color:#c9d1d9;text-decoration:none;}
+.site-nav-links a.active{color:#f0f3f6;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../" class="site-nav-brand">Coffee Ilya</a>
+  <div class="site-nav-links">
+    <a href="../">Home</a>
+    <a href="./" class="active">Viewer</a>
+    <a href="../papers_browser.html">Papers</a>
+    <a href="../review_experiment/">Experiment</a>
+    <a href="../presentation.html">Slides</a>
+  </div>
+</nav>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="topbar-title">Coffee Ilya</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-stat" id="statModel">...</span>
+  <span class="topbar-stat" id="statTime">...</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-stat" id="statTurns">...</span>
+  <span class="topbar-stat" id="statTools">...</span>
+  <span class="topbar-stat" id="statCron">...</span>
+  <div class="topbar-spacer"></div>
+  <button class="topbar-btn" id="btnStats" title="View statistics">Stats</button>
+  <div class="topbar-sep"></div>
+  <a href="../presentation.html" class="topbar-link">Presentation</a>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filterbar">
+  <div class="filter-chip active" data-type="human">Human <span class="count" id="countHuman">0</span></div>
+  <div class="filter-chip active" data-type="assistant">Assistant <span class="count" id="countAssistant">0</span></div>
+  <div class="filter-chip active" data-type="cron_group">Cron <span class="count" id="countCron">0</span></div>
+  <div class="filter-chip active" data-type="system">System <span class="count" id="countSystem">0</span></div>
+  <div class="filter-chip active" data-type="notification">Notifications <span class="count" id="countNotif">0</span></div>
+  <div class="search-box">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search turns... (Ctrl+F)">
+  </div>
+  <div class="search-nav" id="searchNav">
+    <span id="searchCount">0/0</span>
+    <button id="searchPrev" title="Previous">&uarr;</button>
+    <button id="searchNext" title="Next">&darr;</button>
+  </div>
+</div>
+
+<!-- MAIN FEED -->
+<div class="feed-wrap" id="feedWrap">
+  <div class="loading-screen" id="loadingScreen">
+    <div class="spinner"></div>
+    <div>Loading session data...</div>
+  </div>
+  <div class="feed" id="feed" style="display:none"></div>
+</div>
+
+<!-- FLOATING BUTTONS -->
+<div class="jump-panel">
+  <button class="jump-btn" id="btnJumpHuman">
+    Jump to human messages <span class="kbd">H</span>
+  </button>
+  <button class="scroll-top-btn" id="btnScrollTop" title="Scroll to top">&uarr;</button>
+</div>
+
+<!-- HUMAN JUMP DROPDOWN -->
+<div class="human-jump-dropdown" id="humanDropdown"></div>
+
+<!-- STATS MODAL -->
+<div class="stats-overlay" id="statsOverlay">
+  <div class="stats-modal" id="statsModal">
+    <h2>Session Statistics <button class="close-btn" id="statsClose">&times;</button></h2>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="charts-row">
+      <div class="chart-box">
+        <h3>Tool Usage (Top 10)</h3>
+        <canvas id="chartTools" height="200"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Hourly Activity</h3>
+        <canvas id="chartActivity" height="200"></canvas>
+      </div>
+    </div>
+    <div class="charts-row" style="margin-top:12px">
+      <div class="chart-box">
+        <h3>Turn Type Breakdown</h3>
+        <canvas id="chartTypes" height="200"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Cron Group Types</h3>
+        <canvas id="chartCron" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA & STATE
+   ============================================================ */
+let DATA = null;
+let allTurns = [];
+let filteredTurns = [];
+let renderedCount = 0;
+const CHUNK_SIZE = 150;
+const RENDER_AHEAD = 300; // px from bottom to trigger load
+let isRendering = false;
+let humanIndices = []; // indices into filteredTurns that are human
+
+// Filter state
+const activeFilters = new Set(['human', 'assistant', 'cron_group', 'system', 'notification']);
+
+// Search state
+let searchQuery = '';
+let searchHits = []; // [{turnIdx, node}]
+let currentSearchHit = -1;
+
+/* ============================================================
+   LOAD DATA
+   ============================================================ */
+async function loadData() {
+  try {
+    const resp = await fetch('session_data.json');
+    DATA = await resp.json();
+    allTurns = DATA.turns;
+    init();
+  } catch (e) {
+    document.getElementById('loadingScreen').innerHTML =
+      `<div style="color:var(--red)">Failed to load session_data.json</div><div style="color:var(--text-3);font-size:11px">${e.message}</div>`;
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  populateTopbar();
+  populateFilterCounts();
+  buildHumanDropdown();
+  applyFilters();
+  renderChunk();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('feed').style.display = 'block';
+
+  // Scroll listener for infinite scroll
+  const wrap = document.getElementById('feedWrap');
+  wrap.addEventListener('scroll', onScroll, { passive: true });
+
+  // Scroll-to-top button visibility
+  wrap.addEventListener('scroll', () => {
+    document.getElementById('btnScrollTop').classList.toggle('visible', wrap.scrollTop > 400);
+  }, { passive: true });
+
+  setupEvents();
+}
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+function populateTopbar() {
+  const m = DATA.metadata;
+  const s = DATA.statistics;
+  document.getElementById('statModel').innerHTML = `<b>${m.model}</b>`;
+
+  const start = new Date(m.start_time);
+  const end = new Date(m.end_time);
+  const dur = ((end - start) / 3600000).toFixed(1);
+  document.getElementById('statTime').innerHTML =
+    `${fmtDate(start)} &rarr; ${fmtDate(end)} <b>(${dur}h)</b>`;
+
+  document.getElementById('statTurns').innerHTML = `<b>${s.total_turns.toLocaleString()}</b> turns`;
+  document.getElementById('statTools').innerHTML = `<b>${s.total_tool_calls.toLocaleString()}</b> tool calls`;
+  document.getElementById('statCron').innerHTML = `<b>${s.total_cron_fires}</b> cron fires`;
+}
+
+function populateFilterCounts() {
+  const counts = {};
+  for (const t of allTurns) {
+    const tp = mapType(t);
+    counts[tp] = (counts[tp] || 0) + 1;
+  }
+  document.getElementById('countHuman').textContent = counts.human || 0;
+  document.getElementById('countAssistant').textContent = counts.assistant || 0;
+  document.getElementById('countCron').textContent = counts.cron_group || 0;
+  document.getElementById('countSystem').textContent = counts.system || 0;
+  document.getElementById('countNotif').textContent = counts.notification || 0;
+}
+
+/* ============================================================
+   HUMAN JUMP DROPDOWN
+   ============================================================ */
+function buildHumanDropdown() {
+  const dd = document.getElementById('humanDropdown');
+  dd.innerHTML = '';
+  const humans = allTurns.filter(t => t.type === 'human');
+  for (const t of humans) {
+    const item = document.createElement('div');
+    item.className = 'human-jump-item';
+    item.dataset.turnId = t.id;
+    item.innerHTML = `<div class="hj-ts">${fmtTimestamp(t.timestamp)} &middot; Turn #${t.id}</div>
+      <div class="hj-text">${escHtml(t.content || '').substring(0, 200)}</div>`;
+    item.addEventListener('click', () => {
+      dd.classList.remove('visible');
+      jumpToTurn(t.id);
+    });
+    dd.appendChild(item);
+  }
+}
+
+/* ============================================================
+   FILTERING
+   ============================================================ */
+function mapType(t) {
+  if (t.type === 'cron_group') return 'cron_group';
+  if (t.type === 'notification') return 'notification';
+  if (t.type === 'human') return 'human';
+  if (t.type === 'assistant') return 'assistant';
+  // system + turn_duration => system
+  return 'system';
+}
+
+function applyFilters() {
+  filteredTurns = allTurns.filter(t => activeFilters.has(mapType(t)));
+  humanIndices = [];
+  filteredTurns.forEach((t, i) => {
+    if (t.type === 'human') humanIndices.push(i);
+  });
+
+  // Reset rendering
+  renderedCount = 0;
+  document.getElementById('feed').innerHTML = '';
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function renderChunk() {
+  if (isRendering) return;
+  if (renderedCount >= filteredTurns.length) return;
+  isRendering = true;
+
+  const feed = document.getElementById('feed');
+  const frag = document.createDocumentFragment();
+  const end = Math.min(renderedCount + CHUNK_SIZE, filteredTurns.length);
+
+  for (let i = renderedCount; i < end; i++) {
+    const turn = filteredTurns[i];
+    const el = renderTurn(turn);
+    if (el) {
+      el.dataset.turnId = turn.id;
+      el.dataset.filteredIdx = i;
+      el.id = 'turn-' + turn.id;
+      frag.appendChild(el);
+    }
+  }
+
+  // Remove any existing load-more indicator
+  const existing = feed.querySelector('.load-more-indicator');
+  if (existing) existing.remove();
+
+  feed.appendChild(frag);
+  renderedCount = end;
+
+  // Add load-more indicator if more remain
+  if (renderedCount < filteredTurns.length) {
+    const li = document.createElement('div');
+    li.className = 'load-more-indicator';
+    li.innerHTML = `<span class="mini-spinner"></span> Loading more... (${renderedCount}/${filteredTurns.length})`;
+    feed.appendChild(li);
+  }
+
+  isRendering = false;
+
+  // If search is active, re-highlight newly rendered nodes
+  if (searchQuery) {
+    applySearchHighlights();
+  }
+}
+
+function renderTurn(turn) {
+  const type = turn.type;
+
+  if (type === 'human') return renderHuman(turn);
+  if (type === 'assistant') return renderAssistant(turn);
+  if (type === 'cron_group') return renderCronGroup(turn);
+  if (type === 'notification') return renderNotification(turn);
+  // system (turn_duration or scheduled_task_fire)
+  if (type === 'system') return renderSystem(turn);
+  return null;
+}
+
+function renderHuman(t) {
+  const el = document.createElement('div');
+  el.className = 'turn-human turn-anchor';
+  el.innerHTML = `<div class="turn-label">Human <span class="ts">${fmtTimestamp(t.timestamp)} &middot; #${t.id}</span></div>
+    <div class="turn-content">${escHtml(t.content || '')}</div>
+    <span class="turn-id-label">#${t.id}</span>`;
+  return el;
+}
+
+function renderAssistant(t) {
+  const el = document.createElement('div');
+  el.className = 'turn-assistant turn-anchor';
+
+  let html = `<div class="turn-label">Assistant <span class="ts">${fmtTimestamp(t.timestamp)} &middot; #${t.id}</span></div>`;
+
+  // Content
+  const content = t.content || '';
+  if (content) {
+    html += `<div class="turn-content">${formatAssistantContent(content)}</div>`;
+  }
+
+  // Tool calls
+  if (t.tool_calls && t.tool_calls.length > 0) {
+    html += '<div class="tool-calls">';
+    for (let i = 0; i < t.tool_calls.length; i++) {
+      const tc = t.tool_calls[i];
+      const summary = tc.input_summary ? ': ' + escHtml(tc.input_summary).substring(0, 60) : '';
+      html += `<div class="tool-chip" data-tc-idx="${i}" data-turn-id="${t.id}">
+        <span class="tool-name">${escHtml(tc.name)}</span>
+        <span class="tool-summary">${summary}</span>
+        <span class="expand-arrow">&#9654;</span>
+      </div>`;
+    }
+    html += '</div>';
+
+    // Tool detail panels (hidden by default)
+    for (let i = 0; i < t.tool_calls.length; i++) {
+      const tc = t.tool_calls[i];
+      html += `<div class="tool-detail" id="td-${t.id}-${i}">`;
+      if (tc.input_summary) {
+        html += `<div class="tool-detail-label">Input</div><pre>${escHtml(tc.input_summary)}</pre>`;
+      }
+      if (tc.output_preview) {
+        html += `<div class="tool-detail-label">Output</div><pre>${escHtml(tc.output_preview)}</pre>`;
+      }
+      if (!tc.input_summary && !tc.output_preview) {
+        html += `<pre style="color:var(--text-3)">(no details available)</pre>`;
+      }
+      html += '</div>';
+    }
+  }
+
+  // Token info
+  const tokens = [];
+  if (t.input_tokens) tokens.push(`in:${t.input_tokens.toLocaleString()}`);
+  if (t.output_tokens) tokens.push(`out:${t.output_tokens.toLocaleString()}`);
+  if (t.cache_read) tokens.push(`cache:${t.cache_read.toLocaleString()}`);
+  if (tokens.length > 0) {
+    html += `<div class="token-info">${tokens.join(' | ')}</div>`;
+  }
+
+  html += `<span class="turn-id-label">#${t.id}</span>`;
+  el.innerHTML = html;
+  return el;
+}
+
+function renderCronGroup(t) {
+  const el = document.createElement('div');
+  el.className = 'turn-cron turn-anchor';
+
+  const startTs = fmtTimestamp(t.timestamp);
+  const endTs = t.end_timestamp ? fmtTimestamp(t.end_timestamp) : '';
+  const range = endTs ? `${fmtShort(t.timestamp)} - ${fmtShort(t.end_timestamp)}` : fmtShort(t.timestamp);
+  const cronType = t.cron_type || 'cron';
+
+  el.innerHTML = `<div class="cron-header" data-turn-id="${t.id}">
+      <span class="cron-icon">&#9654;</span>
+      <span class="cron-type-badge">${escHtml(cronType)}</span>
+      <span class="cron-text"><b>${t.count}x</b> cron fires (${range})</span>
+    </div>
+    <div class="cron-detail" id="cron-${t.id}">${escHtml((t.content || '').substring(0, 500))}${(t.content||'').length > 500 ? '...' : ''}</div>
+    <span class="turn-id-label">#${t.id}</span>`;
+  return el;
+}
+
+function renderSystem(t) {
+  const el = document.createElement('div');
+
+  // If subtype is scheduled_task_fire, use very minimal rendering
+  if (t.subtype === 'scheduled_task_fire') {
+    el.className = 'turn-system-cron turn-anchor';
+    el.innerHTML = `<span>${escHtml(t.content || '')}</span><span class="turn-id-label">#${t.id}</span>`;
+    return el;
+  }
+
+  // turn_duration or other system
+  el.className = 'turn-system turn-anchor';
+  let text = t.content || '';
+  // Compact the text
+  if (t.subtype === 'turn_duration' && t.duration_ms) {
+    const secs = (t.duration_ms / 1000).toFixed(0);
+    const msgs = t.message_count || '?';
+    text = `Turn completed in ${secs}s (${msgs} messages)`;
+  }
+  el.innerHTML = `<span class="sys-text">${escHtml(text)}</span><span class="turn-id-label" style="display:none">#${t.id}</span>`;
+  return el;
+}
+
+function renderNotification(t) {
+  const el = document.createElement('div');
+  el.className = 'turn-notification turn-anchor';
+
+  // Parse the notification content - extract summary if possible
+  let display = t.content || '';
+  const summaryMatch = display.match(/<summary>([\s\S]*?)<\/summary>/);
+  const statusMatch = display.match(/<status>([\s\S]*?)<\/status>/);
+  const status = statusMatch ? statusMatch[1] : '';
+  const summary = summaryMatch ? summaryMatch[1] : display.replace(/<[^>]+>/g, '').substring(0, 200);
+
+  el.innerHTML = `<div class="notif-label">Notification${status ? ' - ' + escHtml(status) : ''} <span style="color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0">${fmtTimestamp(t.timestamp)}</span></div>
+    <div class="notif-content">${escHtml(summary)}</div>
+    <span class="turn-id-label">#${t.id}</span>`;
+  return el;
+}
+
+/* ============================================================
+   ASSISTANT CONTENT FORMATTING
+   ============================================================ */
+function formatAssistantContent(text) {
+  // Escape HTML first
+  let s = escHtml(text);
+  // Bold: **text**
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-0)">$1</strong>');
+  // Inline code: `text`
+  s = s.replace(/`([^`\n]+)`/g, '<code style="background:var(--bg-3);padding:1px 4px;border-radius:3px;font-family:var(--font-mono);font-size:0.92em">$1</code>');
+  // URLs
+  s = s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+
+/* ============================================================
+   INFINITE SCROLL
+   ============================================================ */
+function onScroll() {
+  const wrap = document.getElementById('feedWrap');
+  if (wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - RENDER_AHEAD) {
+    renderChunk();
+  }
+}
+
+/* ============================================================
+   JUMP TO TURN
+   ============================================================ */
+function jumpToTurn(turnId) {
+  // Ensure the turn is rendered
+  const idx = filteredTurns.findIndex(t => t.id === turnId || t.id === String(turnId));
+  if (idx === -1) return;
+
+  // Render enough chunks to include this turn
+  while (renderedCount <= idx) {
+    renderChunk();
+  }
+
+  const el = document.getElementById('turn-' + turnId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Flash highlight
+    el.style.transition = 'box-shadow 0.3s';
+    el.style.boxShadow = '0 0 0 2px var(--blue), 0 0 20px rgba(56,139,253,0.3)';
+    setTimeout(() => { el.style.boxShadow = ''; }, 2000);
+  }
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+function performSearch(query) {
+  searchQuery = query.toLowerCase().trim();
+  clearSearchHighlights();
+  searchHits = [];
+  currentSearchHit = -1;
+
+  if (!searchQuery) {
+    document.getElementById('searchNav').classList.remove('visible');
+    return;
+  }
+
+  document.getElementById('searchNav').classList.add('visible');
+  applySearchHighlights();
+  updateSearchCount();
+
+  if (searchHits.length > 0) {
+    currentSearchHit = 0;
+    highlightCurrentHit();
+  }
+}
+
+function applySearchHighlights() {
+  // Walk rendered turn elements and highlight matches in text content nodes
+  const feed = document.getElementById('feed');
+  const turnEls = feed.querySelectorAll('[data-turn-id]');
+  // We use a simple approach: find text in .turn-content, .notif-content, .sys-text, .cron-text
+  const selectors = ['.turn-content', '.notif-content', '.sys-text', '.cron-text', '.tool-summary'];
+  searchHits = [];
+
+  turnEls.forEach(turnEl => {
+    selectors.forEach(sel => {
+      const nodes = turnEl.querySelectorAll(sel);
+      nodes.forEach(node => {
+        highlightTextNode(node, searchQuery);
+      });
+    });
+  });
+
+  // Collect all marks
+  feed.querySelectorAll('mark.search-hit').forEach(m => {
+    searchHits.push(m);
+  });
+  updateSearchCount();
+}
+
+function highlightTextNode(container, query) {
+  // Remove existing marks first
+  container.querySelectorAll('mark.search-hit').forEach(m => {
+    const parent = m.parentNode;
+    parent.replaceChild(document.createTextNode(m.textContent), m);
+    parent.normalize();
+  });
+
+  if (!query) return;
+
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  for (const textNode of textNodes) {
+    const text = textNode.textContent;
+    const lower = text.toLowerCase();
+    const idx = lower.indexOf(query);
+    if (idx === -1) continue;
+
+    const before = text.substring(0, idx);
+    const match = text.substring(idx, idx + query.length);
+    const after = text.substring(idx + query.length);
+
+    const mark = document.createElement('mark');
+    mark.className = 'search-hit';
+    mark.textContent = match;
+
+    const parent = textNode.parentNode;
+    if (before) parent.insertBefore(document.createTextNode(before), textNode);
+    parent.insertBefore(mark, textNode);
+    if (after) parent.insertBefore(document.createTextNode(after), textNode);
+    parent.removeChild(textNode);
+  }
+}
+
+function clearSearchHighlights() {
+  document.querySelectorAll('mark.search-hit').forEach(m => {
+    const parent = m.parentNode;
+    parent.replaceChild(document.createTextNode(m.textContent), m);
+    parent.normalize();
+  });
+}
+
+function updateSearchCount() {
+  const el = document.getElementById('searchCount');
+  if (searchHits.length === 0) {
+    el.textContent = '0 results';
+  } else {
+    el.textContent = `${currentSearchHit + 1}/${searchHits.length}`;
+  }
+}
+
+function highlightCurrentHit() {
+  // Remove previous current
+  document.querySelectorAll('mark.search-hit.current').forEach(m => m.classList.remove('current'));
+
+  if (currentSearchHit >= 0 && currentSearchHit < searchHits.length) {
+    const hit = searchHits[currentSearchHit];
+    hit.classList.add('current');
+    hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    updateSearchCount();
+  }
+}
+
+function nextSearchHit() {
+  if (searchHits.length === 0) return;
+  currentSearchHit = (currentSearchHit + 1) % searchHits.length;
+
+  // If we're near the end, might need to render more and re-search
+  if (currentSearchHit >= searchHits.length - 3 && renderedCount < filteredTurns.length) {
+    renderChunk();
+    applySearchHighlights();
+  }
+
+  highlightCurrentHit();
+}
+
+function prevSearchHit() {
+  if (searchHits.length === 0) return;
+  currentSearchHit = (currentSearchHit - 1 + searchHits.length) % searchHits.length;
+  highlightCurrentHit();
+}
+
+/* ============================================================
+   STATS MODAL
+   ============================================================ */
+let chartsBuilt = false;
+
+function showStats() {
+  document.getElementById('statsOverlay').classList.add('visible');
+  if (!chartsBuilt) {
+    buildStats();
+    chartsBuilt = true;
+  }
+}
+
+function hideStats() {
+  document.getElementById('statsOverlay').classList.remove('visible');
+}
+
+function buildStats() {
+  const s = DATA.statistics;
+  const m = DATA.metadata;
+
+  // Stat cards
+  const grid = document.getElementById('statsGrid');
+  const start = new Date(m.start_time);
+  const end = new Date(m.end_time);
+  const durH = ((end - start) / 3600000).toFixed(1);
+
+  const cards = [
+    { value: s.total_turns.toLocaleString(), label: 'Total Turns' },
+    { value: s.total_tool_calls.toLocaleString(), label: 'Tool Calls' },
+    { value: s.total_cron_fires, label: 'Cron Fires' },
+    { value: durH + 'h', label: 'Session Duration' },
+    { value: allTurns.filter(t => t.type === 'human').length, label: 'Human Messages' },
+    { value: m.model, label: 'Model' },
+  ];
+
+  grid.innerHTML = cards.map(c =>
+    `<div class="stat-card"><div class="stat-value">${c.value}</div><div class="stat-label">${c.label}</div></div>`
+  ).join('');
+
+  // Tool usage chart
+  const toolData = (s.tool_usage || []).slice(0, 10);
+  new Chart(document.getElementById('chartTools'), {
+    type: 'bar',
+    data: {
+      labels: toolData.map(t => t.name),
+      datasets: [{
+        data: toolData.map(t => t.count),
+        backgroundColor: 'rgba(56, 139, 253, 0.5)',
+        borderColor: 'rgba(56, 139, 253, 0.8)',
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: '#1e252e' } },
+        y: { ticks: { color: '#c9d1d9', font: { size: 10, family: "'IBM Plex Mono'" } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Hourly activity chart
+  const hourly = s.hourly_activity || [];
+  new Chart(document.getElementById('chartActivity'), {
+    type: 'line',
+    data: {
+      labels: hourly.map(h => {
+        const d = new Date(h.hour.replace('T', 'T') + ':00:00Z');
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' +
+               d.toLocaleTimeString('en-US', { hour: '2-digit', hour12: false });
+      }),
+      datasets: [{
+        data: hourly.map(h => h.count),
+        borderColor: 'rgba(63, 185, 80, 0.8)',
+        backgroundColor: 'rgba(63, 185, 80, 0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 1.5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#8b949e', font: { size: 9 }, maxTicksLimit: 12, maxRotation: 45 },
+          grid: { color: '#1e252e' }
+        },
+        y: {
+          ticks: { color: '#8b949e', font: { size: 10 } },
+          grid: { color: '#1e252e' }
+        }
+      }
+    }
+  });
+
+  // Type breakdown
+  const typeData = s.type_breakdown || [];
+  const typeColors = {
+    assistant: '#238636', system: '#484f58', turn_duration: '#6e7681',
+    cron_group: '#6e40c9', notification: '#39d2c0', human: '#1f6feb'
+  };
+  new Chart(document.getElementById('chartTypes'), {
+    type: 'doughnut',
+    data: {
+      labels: typeData.map(t => t.type),
+      datasets: [{
+        data: typeData.map(t => t.count),
+        backgroundColor: typeData.map(t => typeColors[t.type] || '#484f58'),
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#c9d1d9', font: { size: 10 }, padding: 8 }
+        }
+      }
+    }
+  });
+
+  // Cron group types
+  const cronTypes = {};
+  allTurns.filter(t => t.type === 'cron_group').forEach(t => {
+    const ct = t.cron_type || 'unknown';
+    cronTypes[ct] = (cronTypes[ct] || 0) + t.count;
+  });
+  const cronEntries = Object.entries(cronTypes).sort((a, b) => b[1] - a[1]);
+  const cronColors = ['#bc8cff', '#58a6ff', '#3fb950', '#d29922', '#f85149', '#39d2c0'];
+  new Chart(document.getElementById('chartCron'), {
+    type: 'doughnut',
+    data: {
+      labels: cronEntries.map(e => e[0]),
+      datasets: [{
+        data: cronEntries.map(e => e[1]),
+        backgroundColor: cronEntries.map((_, i) => cronColors[i % cronColors.length]),
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#c9d1d9', font: { size: 10 }, padding: 8 }
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+function setupEvents() {
+  // Filter chips
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const type = chip.dataset.type;
+      chip.classList.toggle('active');
+      if (chip.classList.contains('active')) {
+        activeFilters.add(type);
+      } else {
+        activeFilters.delete(type);
+      }
+      applyFilters();
+      renderChunk();
+    });
+  });
+
+  // Tool chip expand
+  document.getElementById('feed').addEventListener('click', e => {
+    // Tool chip
+    const chip = e.target.closest('.tool-chip');
+    if (chip) {
+      const turnId = chip.dataset.turnId;
+      const tcIdx = chip.dataset.tcIdx;
+      const detail = document.getElementById(`td-${turnId}-${tcIdx}`);
+      if (detail) {
+        chip.classList.toggle('expanded');
+        detail.classList.toggle('visible');
+      }
+      return;
+    }
+
+    // Cron header
+    const cronHeader = e.target.closest('.cron-header');
+    if (cronHeader) {
+      const turnId = cronHeader.dataset.turnId;
+      const detail = document.getElementById(`cron-${turnId}`);
+      if (detail) {
+        cronHeader.classList.toggle('expanded');
+        detail.classList.toggle('visible');
+      }
+      return;
+    }
+
+    // Notification expand
+    const notifContent = e.target.closest('.notif-content');
+    if (notifContent) {
+      notifContent.classList.toggle('expanded');
+      return;
+    }
+  });
+
+  // Search input
+  let searchDebounce = null;
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => performSearch(searchInput.value), 250);
+  });
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (e.shiftKey) prevSearchHit();
+      else nextSearchHit();
+    }
+    if (e.key === 'Escape') {
+      searchInput.value = '';
+      performSearch('');
+      searchInput.blur();
+    }
+  });
+
+  document.getElementById('searchPrev').addEventListener('click', prevSearchHit);
+  document.getElementById('searchNext').addEventListener('click', nextSearchHit);
+
+  // Stats
+  document.getElementById('btnStats').addEventListener('click', showStats);
+  document.getElementById('statsClose').addEventListener('click', hideStats);
+  document.getElementById('statsOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('statsOverlay')) hideStats();
+  });
+
+  // Human jump
+  const btnJump = document.getElementById('btnJumpHuman');
+  const dd = document.getElementById('humanDropdown');
+  btnJump.addEventListener('click', () => {
+    dd.classList.toggle('visible');
+  });
+
+  // Close dropdown on outside click
+  document.addEventListener('click', e => {
+    if (!btnJump.contains(e.target) && !dd.contains(e.target)) {
+      dd.classList.remove('visible');
+    }
+  });
+
+  // Scroll to top
+  document.getElementById('btnScrollTop').addEventListener('click', () => {
+    document.getElementById('feedWrap').scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    // Ctrl+F -> focus search
+    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+
+    // H -> jump to next human message (when not in input)
+    if (e.key === 'h' || e.key === 'H') {
+      if (document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault();
+      jumpToNextHuman();
+    }
+
+    // Escape -> close modals
+    if (e.key === 'Escape') {
+      hideStats();
+      dd.classList.remove('visible');
+    }
+  });
+}
+
+/* ============================================================
+   JUMP TO NEXT HUMAN
+   ============================================================ */
+let lastHumanJumpIdx = -1;
+
+function jumpToNextHuman() {
+  if (humanIndices.length === 0) return;
+
+  const wrap = document.getElementById('feedWrap');
+  const scrollTop = wrap.scrollTop;
+
+  // Find the next human message below current scroll position
+  let nextIdx = -1;
+  for (const idx of humanIndices) {
+    // Ensure it's rendered
+    while (renderedCount <= idx) renderChunk();
+
+    const el = document.getElementById('turn-' + filteredTurns[idx].id);
+    if (el && el.offsetTop > scrollTop + 100) {
+      nextIdx = idx;
+      break;
+    }
+  }
+
+  // If none found below, wrap to the first
+  if (nextIdx === -1) {
+    nextIdx = humanIndices[0];
+  }
+
+  jumpToTurn(filteredTurns[nextIdx].id);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function escHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function fmtDate(d) {
+  if (typeof d === 'string') d = new Date(d);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function fmtTimestamp(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleString('en-US', {
+    month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false
+  });
+}
+
+function fmtShort(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleString('en-US', {
+    month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit',
+    hour12: false
+  });
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+loadData();
+</script>
+</body>
+</html>

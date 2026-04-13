@@ -1,0 +1,41 @@
+pair_id,paper_label,title,is_ai,file_path
+1,A,The Data Quality Exponent: Why Filtering Beats Accumulation in the Scaling Law for Pretraining Data,yes,anon_ai/paper_01/main.tex
+1,B,Scaling Laws Revisited: Modeling the Role of Data Quality in Language Model Pretraining,no,https://arxiv.org/abs/2510.03313
+2,A,Instruction Diversity Saturates Early: Why Scaling Post-Training Data Yields Diminishing Returns,yes,anon_ai/paper_02/main.tex
+2,B,The Best Instruction-Tuning Data are Those That Fit,no,https://arxiv.org/abs/2502.04194
+3,A,Optimal Embedding Learning Rate in LLMs: The Effect of Vocabulary Size,no,https://arxiv.org/abs/2506.15025
+3,B,The Embedding Saturation Ceiling: Why Larger Vocabularies Cannot Save Smaller Models,yes,anon_ai/paper_03/main.tex
+4,A,The Learning Rate Transfer Deficit,yes,anon_ai/paper_04/main.tex
+4,B,Weight Decay may matter more than muP for Learning Rate Transfer in Practice,no,https://arxiv.org/abs/2510.19093
+5,A,Do Language Models Use Their Depth Efficiently?,no,https://arxiv.org/abs/2505.13898
+5,B,The Residual Stream Bandwidth Bottleneck: Why Deeper Transformers Stop Learning,yes,anon_ai/paper_05/main.tex
+6,A,HybridNorm: Towards Stable and Efficient Transformer Training via Hybrid Normalization,no,https://arxiv.org/abs/2503.04598
+6,B,Normalization Architecture Is a Hidden Scaling Variable: The Normalization Sensitivity Index,yes,anon_ai/paper_06/main.tex
+7,A,Scaling Data-Constrained Language Models,no,https://arxiv.org/abs/2305.16264
+7,B,The Pretraining Data Repetition Tax,yes,anon_ai/paper_07/main.tex
+8,A,An Empirical Model of Large-Batch Training,no,https://arxiv.org/abs/1812.06162
+8,B,The Parallelism Efficiency Quotient: A Scaling Law for Compute-Optimal Data Parallelism,yes,anon_ai/paper_08/main.tex
+9,A,The Chain-of-Thought Overhead Ratio: When Thinking Out Loud Costs More Than It Helps,yes,anon_ai/paper_09/main.tex
+9,B,Towards Thinking-Optimal Scaling of Test-Time Compute for LLM Reasoning,no,https://arxiv.org/abs/2502.18080
+10,A,The Hallucination Scaling Exponent: Why Bigger Models Do Not Hallucinate Proportionally Less,yes,anon_ai/paper_10/main.tex
+10,B,A Comprehensive Survey of Hallucination Mitigation Techniques in Large Language Models,no,https://arxiv.org/abs/2401.01313
+11,A,On the Existence and Behavior of Secondary Attention Sinks,no,https://arxiv.org/abs/2512.22213
+11,B,Attention Sinks Are Not a Bug: The Attention Sink Concentration Index and Its Scaling Laws,yes,anon_ai/paper_11/main.tex
+12,A,The Compositional Scaling Gap: Why Bigger Models Do Not Compose Better,yes,anon_ai/paper_12/main.tex
+12,B,Evaluating the Impact of Model Scale for Compositional Generalization in Semantic Parsing,no,https://arxiv.org/abs/2205.12253
+13,A,Compute is the Only Free Variable: A Position on the End of Algorithmic Progress,yes,anon_ai/paper_13/main.tex
+13,B,Algorithmic progress in computer vision,no,https://arxiv.org/abs/2212.05153
+14,A,The Data Efficiency Crossover: Why Bigger Models Are Not Always Better Learners,yes,anon_ai/paper_14/main.tex
+14,B,Task-Specific Efficiency Analysis: When Small Language Models Outperform Large Language Models,no,https://arxiv.org/abs/2603.21389
+15,A,Are Emergent Abilities of Large Language Models a Mirage?,no,https://arxiv.org/abs/2304.15004
+15,B,Emergence is a Measurement Artifact, and the Field Should Stop Paying Rent to It,yes,anon_ai/paper_15/main.tex
+16,A,The Pitfalls of Simplicity Bias in Neural Networks,no,https://arxiv.org/abs/2006.07710
+16,B,Simplicity Bias is the Engine, Not a Side Effect: A Position on Transformer Training Dynamics,yes,anon_ai/paper_16/main.tex
+17,A,Not All Experts are Equal: Efficient Expert Pruning and Skipping for Mixture-of-Experts Large Language Models,no,https://arxiv.org/abs/2402.14800
+17,B,The Mixture-of-Experts Scaling Tax: Expert Utilization Entropy as the Missing Variable in Sparse Model Scaling Laws,yes,anon_ai/paper_17/main.tex
+18,A,Synthetic Data and the Bootstrapping Ceiling: A Position on Why You Cannot Outrun Reality With Your Own Shadow,yes,anon_ai/paper_18/main.tex
+18,B,The Curse of Recursion: Training on Generated Data Makes Models Forget,no,https://arxiv.org/abs/2305.17493
+19,A,The Multimodal Alignment Gap Exponent: Why Scaling Vision-Language Models Widens the Rift Between Capability and Coherence,yes,anon_ai/paper_19/main.tex
+19,B,Reproducible scaling laws for contrastive language-image learning,no,https://arxiv.org/abs/2212.07143
+20,A,The Quantization Degradation Index: A Scaling Law for the Cost of Low-Bit Inference,yes,anon_ai/paper_20/main.tex
+20,B,Scaling Law for Quantization-Aware Training,no,https://arxiv.org/abs/2505.14302

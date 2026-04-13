@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human vs AI: Can You Tell?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS (matching session viewer)
+   ============================================================ */
+:root {
+  --bg-0: #0f1318;
+  --bg-1: #141a22;
+  --bg-2: #1a2230;
+  --bg-3: #212a38;
+  --bg-4: #2a3444;
+  --bg-hover: #313d50;
+  --border-0: #243040;
+  --border-1: #334260;
+  --border-2: #445575;
+  --text-0: #f2f5f9;
+  --text-1: #d0d8e4;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+
+  --blue: #58a6ff;
+  --blue-dim: rgba(56, 139, 253, 0.15);
+  --blue-glow: rgba(56, 139, 253, 0.25);
+  --green: #3fb950;
+  --green-dim: rgba(46, 160, 67, 0.15);
+  --green-border: #238636;
+  --orange: #d29922;
+  --orange-dim: rgba(187, 128, 9, 0.12);
+  --red: #f85149;
+  --purple: #bc8cff;
+  --purple-dim: rgba(163, 113, 247, 0.12);
+  --purple-border: #6e40c9;
+  --cyan: #39d2c0;
+  --cyan-dim: rgba(57, 210, 192, 0.12);
+  --yellow: #e3b341;
+  --yellow-dim: rgba(227, 179, 65, 0.10);
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --topbar-h: 40px;
+  --infobar-h: 26px;
+  --progressbar-h: 4px;
+  --judgment-h: 52px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  padding-top: 32px;
+  background: var(--bg-0);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(56, 139, 253, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(163, 113, 247, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(57, 210, 192, 0.02) 0%, transparent 50%);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+  height: var(--topbar-h);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  border-bottom: 1px solid var(--border-1);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 8px;
+  z-index: 100;
+  position: relative;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.topbar-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-0);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.topbar-title span {
+  color: var(--purple);
+}
+
+.nav-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.nav-btn {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-1);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s var(--ease);
+}
+.nav-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-2);
+  color: var(--text-0);
+}
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pair-select {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  height: 26px;
+}
+.pair-select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-dim);
+}
+
+.progress-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-2);
+  background: var(--bg-3);
+  border: 1px solid var(--border-0);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.progress-badge .done { color: var(--green); font-weight: 600; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.btn-sm {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  white-space: nowrap;
+}
+.btn-sm:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  border-color: var(--border-2);
+}
+.btn-sm.btn-reveal {
+  border-color: var(--purple-border);
+  color: var(--purple);
+}
+.btn-sm.btn-reveal:hover {
+  background: var(--purple-dim);
+}
+.btn-sm.btn-export {
+  border-color: var(--green-border);
+  color: var(--green);
+}
+.btn-sm.btn-export:hover {
+  background: var(--green-dim);
+}
+
+/* ============================================================
+   INFO BAR
+   ============================================================ */
+.infobar {
+  height: var(--infobar-h);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-0);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 8px;
+  overflow: visible;
+  position: relative;
+  z-index: 50;
+}
+
+.info-topic {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.info-rationale {
+  font-size: 10px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  cursor: help;
+  position: relative;
+}
+.info-rationale:hover {
+  white-space: normal;
+  position: absolute;
+  z-index: 50;
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  left: 10px;
+  right: 10px;
+  top: 100%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* ============================================================
+   MAIN CONTENT AREA
+   ============================================================ */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--topbar-h) - var(--infobar-h) - 32px);
+  min-height: 0;
+}
+
+/* ============================================================
+   PDF VIEWER SECTION
+   ============================================================ */
+.pdf-viewer {
+  flex: 1;
+  display: flex;
+  gap: 1px;
+  background: var(--border-0);
+  min-height: 0;
+}
+
+.pdf-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  min-width: 0;
+  position: relative;
+}
+
+.pdf-label {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-0);
+  pointer-events: none;
+}
+
+.pdf-label .label-tag {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  pointer-events: auto;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.pdf-label .label-tag.tag-a {
+  background: rgba(15, 22, 32, 0.85);
+  color: var(--blue);
+  border: 1px solid rgba(56, 139, 253, 0.4);
+}
+.pdf-label .label-tag.tag-b {
+  background: rgba(15, 22, 32, 0.85);
+  color: var(--orange);
+  border: 1px solid rgba(187, 128, 9, 0.4);
+}
+
+.pdf-label .label-verdict {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.pdf-label .label-verdict.verdict-ai {
+  background: var(--red);
+  color: #fff;
+}
+.pdf-label .label-verdict.verdict-human {
+  background: var(--green);
+  color: #fff;
+}
+
+.pdf-embed {
+  flex: 1;
+  border: none;
+  width: 100%;
+  min-height: 0;
+  background: #1a1a2e;
+}
+
+/* ============================================================
+   JUDGMENT PANEL
+   ============================================================ */
+.judgment-panel {
+  background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
+  border-top: 1px solid var(--border-1);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+  position: relative;
+  min-height: 0;
+}
+.judgment-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+  opacity: 0.5;
+}
+
+.judgment-section {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.judgment-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.radio-group {
+  display: flex;
+  gap: 3px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-1);
+  background: var(--bg-3);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.radio-option:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  border-color: var(--border-2);
+}
+.radio-option input { display: none; }
+.radio-option.selected {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.radio-option.selected-b {
+  border-color: var(--orange);
+  background: var(--orange-dim);
+  color: var(--orange);
+}
+
+.judgment-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-1);
+  flex-shrink: 0;
+}
+
+.confidence-group {
+  display: flex;
+  gap: 2px;
+}
+
+.conf-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-1);
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+.conf-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  border-color: var(--border-2);
+}
+.conf-btn.selected {
+  background: var(--purple-dim);
+  border-color: var(--purple-border);
+  color: var(--purple);
+}
+
+.rationale-input {
+  flex: 1 1 120px;
+  min-width: 80px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rationale-input textarea {
+  width: 100%;
+  height: 26px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 4px 8px;
+  resize: none;
+  transition: border-color 0.15s var(--ease), height 0.2s var(--ease);
+  overflow: hidden;
+}
+.rationale-input textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-dim);
+  height: 60px;
+  position: relative;
+  z-index: 20;
+}
+.rationale-input textarea::placeholder {
+  color: var(--text-3);
+}
+
+.submit-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-submit {
+  background: var(--blue);
+  border: none;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  white-space: nowrap;
+}
+.btn-submit:hover {
+  filter: brightness(1.15);
+}
+.btn-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.btn-submit.saved {
+  background: var(--green-border);
+}
+
+.saved-indicator {
+  font-size: 9px;
+  color: var(--green);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.keyboard-hint {
+  font-size: 9px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+kbd {
+  background: var(--bg-4);
+  border: 1px solid var(--border-1);
+  border-radius: 3px;
+  padding: 0px 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-2);
+}
+
+/* ============================================================
+   RESULTS OVERLAY
+   ============================================================ */
+.results-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.results-overlay.visible {
+  display: flex;
+}
+
+.results-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 900px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 32px;
+}
+
+.results-card::-webkit-scrollbar {
+  width: 6px;
+}
+.results-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+.results-card::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 3px;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.results-title {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-0);
+}
+
+.results-score {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 700;
+}
+.results-score .correct { color: var(--green); }
+.results-score .total { color: var(--text-3); }
+
+.results-close {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.results-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.results-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.results-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-0);
+  vertical-align: top;
+}
+
+.results-table tr:hover td {
+  background: var(--bg-2);
+}
+
+.result-correct {
+  color: var(--green);
+  font-weight: 600;
+}
+.result-wrong {
+  color: var(--red);
+  font-weight: 600;
+}
+.result-skip {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.score-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--yellow-dim);
+  color: var(--yellow);
+}
+
+.results-summary {
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-0);
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summary-stat .stat-label {
+  font-size: 10px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.summary-stat .stat-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-0);
+}
+
+/* ============================================================
+   LOADING / EMPTY
+   ============================================================ */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 12px;
+  color: var(--text-2);
+}
+.loading-state .spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-1);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1000px) {
+  .judgment-panel {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .rationale-input { min-width: 150px; }
+  .keyboard-hint { display: none; }
+}
+
+/* ── Site Nav ── */
+.site-nav{position:fixed;top:0;left:0;right:0;height:32px;background:#07090c;border-bottom:1px solid #1a1f27;display:flex;align-items:center;padding:0 16px;z-index:9999;font-size:12px;font-family:var(--font-mono);}
+.site-nav-brand{color:#f0c040;font-weight:700;text-decoration:none;letter-spacing:-0.3px;}
+.site-nav-brand:hover{color:#f5d060;text-decoration:none;}
+.site-nav-links{margin-left:auto;display:flex;gap:16px;align-items:center;}
+.site-nav-links a{color:#6e7681;text-decoration:none;font-weight:500;transition:color .15s;}
+.site-nav-links a:hover{color:#c9d1d9;text-decoration:none;}
+.site-nav-links a.active{color:#f0f3f6;font-weight:700;}
+
+/* ============================================================
+   PROGRESS BAR (top of main area)
+   ============================================================ */
+.progress-bar-track {
+  height: var(--progressbar-h);
+  background: var(--bg-3);
+  width: 100%;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+  transition: width 0.4s var(--ease);
+  border-radius: 0 3px 3px 0;
+  box-shadow: 0 0 8px rgba(56, 139, 253, 0.4);
+}
+
+/* ============================================================
+   REVIEWER NAME MODAL
+   ============================================================ */
+.name-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.name-modal-overlay.hidden { display: none; }
+
+.name-modal {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 40px 48px;
+  width: 420px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+.name-modal h2 {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-0);
+  margin-bottom: 8px;
+}
+.name-modal p {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.name-modal input[type="text"] {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  color: var(--text-0);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.name-modal input[type="text"]:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-dim);
+}
+.name-modal input[type="text"]::placeholder {
+  color: var(--text-3);
+}
+.name-modal .name-error {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 8px;
+  min-height: 18px;
+}
+.name-modal button {
+  margin-top: 16px;
+  padding: 10px 32px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s var(--ease), transform 0.1s var(--ease);
+}
+.name-modal button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+.name-modal button:active {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   REVIEWER NAME DISPLAY (in topbar)
+   ============================================================ */
+.reviewer-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  border: 1px solid rgba(57, 210, 192, 0.2);
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reviewer-badge .reviewer-icon {
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   ENHANCED PDF LABELS
+   ============================================================ */
+.pdf-label-enhanced {
+  font-size: 10px;
+}
+.pdf-label-enhanced .label-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================
+   ENHANCED JUDGMENT PANEL
+   ============================================================ */
+.judgment-panel-enhanced {
+  background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
+  border-top: 1px solid var(--border-1);
+  padding: 6px 12px;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+  position: relative;
+}
+.judgment-panel-enhanced::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+  opacity: 0.6;
+}
+
+/* ============================================================
+   RESULTS PAGE ENHANCEMENTS
+   ============================================================ */
+.results-table th.th-rationale,
+.results-table td.td-rationale {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.results-table td.td-rationale:hover {
+  white-space: normal;
+  overflow: visible;
+}
+
+.results-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.results-actions button {
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+.results-actions button:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+  border-color: var(--border-2);
+}
+.results-actions .btn-csv {
+  border-color: var(--green-border);
+  color: var(--green);
+}
+.results-actions .btn-csv:hover {
+  background: var(--green-dim);
+}
+
+/* ============================================================
+   SERVER STATUS INDICATOR
+   ============================================================ */
+.server-status {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.server-status .status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.server-status.online { color: var(--green); background: var(--green-dim); }
+.server-status.online .status-dot { background: var(--green); }
+.server-status.offline { color: var(--text-3); background: var(--bg-3); }
+.server-status.offline .status-dot { background: var(--text-3); }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../" class="site-nav-brand">Coffee Ilya</a>
+  <div class="site-nav-links">
+    <a href="../">Home</a>
+    <a href="../viewer/">Viewer</a>
+    <a href="../papers_browser.html">Papers</a>
+    <a href="./" class="active">Experiment</a>
+    <a href="../presentation.html">Slides</a>
+  </div>
+</nav>
+
+<!-- Name Modal -->
+<div class="name-modal-overlay hidden" id="name-modal-overlay">
+  <div class="name-modal">
+    <h2>Human vs AI Experiment</h2>
+    <p>Enter your name to begin reviewing paper pairs. Your judgments will be saved and associated with this name.</p>
+    <input type="text" id="reviewer-name-input" placeholder="Your name" autocomplete="off" spellcheck="false">
+    <div class="name-error" id="name-error"></div>
+    <button id="name-submit-btn">Begin Experiment</button>
+  </div>
+</div>
+
+<div id="app-loading" class="loading-state">
+  <div class="spinner"></div>
+  <span>Loading experiment data...</span>
+</div>
+
+<div id="app" style="display:none; height:100%; flex-direction:column;">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-title">Human vs AI: <span>Can You Tell?</span></div>
+    <div class="nav-group">
+      <button class="nav-btn" id="btn-prev" title="Previous pair">&larr;</button>
+      <select class="pair-select" id="pair-select"></select>
+      <button class="nav-btn" id="btn-next" title="Next pair">&rarr;</button>
+      <div class="progress-badge">
+        <span class="done" id="judged-count">0</span><span>/</span><span id="total-count">10</span> judged
+      </div>
+    </div>
+    <div class="reviewer-badge" id="reviewer-badge" style="display:none">
+      <span class="reviewer-icon">&#9679;</span>
+      <span id="reviewer-display-name"></span>
+    </div>
+    <div class="server-status offline" id="server-status" title="Judgment server status">
+      <span class="status-dot"></span>
+      <span id="server-status-text">offline</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-sm btn-reveal" id="btn-reveal">Reveal Results</button>
+      <button class="btn-sm btn-export" id="btn-export">Export JSON</button>
+    </div>
+  </div>
+
+  <!-- Info bar -->
+  <div class="infobar">
+    <div class="info-topic" id="info-topic"></div>
+    <div class="info-rationale" id="info-rationale" title="Hover to expand"></div>
+  </div>
+
+  <!-- Main area -->
+  <div class="main-area">
+    <!-- Progress bar -->
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
+    </div>
+    <!-- PDF viewers -->
+    <div class="pdf-viewer">
+      <div class="pdf-panel">
+        <div class="pdf-label" id="label-a">
+          <span class="label-tag tag-a">A</span>
+          <span class="label-verdict" id="verdict-a" style="display:none"></span>
+        </div>
+        <iframe class="pdf-embed" id="pdf-a"></iframe>
+      </div>
+      <div class="pdf-panel">
+        <div class="pdf-label" id="label-b">
+          <span class="label-tag tag-b">B</span>
+          <span class="label-verdict" id="verdict-b" style="display:none"></span>
+        </div>
+        <iframe class="pdf-embed" id="pdf-b"></iframe>
+      </div>
+    </div>
+
+    <!-- Judgment panel -->
+    <div class="judgment-panel">
+      <div class="judgment-section">
+        <div class="judgment-label">AI?</div>
+        <div class="radio-group" id="guess-group">
+          <label class="radio-option" id="opt-a">
+            <input type="radio" name="guess" value="A">A</label>
+          <label class="radio-option" id="opt-b">
+            <input type="radio" name="guess" value="B">B</label>
+        </div>
+      </div>
+      <div class="judgment-divider"></div>
+      <div class="judgment-section">
+        <div class="judgment-label">Conf</div>
+        <div class="confidence-group" id="conf-group">
+          <button class="conf-btn" data-val="1">1</button>
+          <button class="conf-btn" data-val="2">2</button>
+          <button class="conf-btn" data-val="3">3</button>
+          <button class="conf-btn" data-val="4">4</button>
+          <button class="conf-btn" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="judgment-divider"></div>
+      <div class="judgment-section rationale-input">
+        <textarea id="rationale" placeholder="Rationale (optional)"></textarea>
+      </div>
+      <div class="judgment-section submit-section">
+        <button class="btn-submit" id="btn-save" disabled>Save</button>
+        <span class="saved-indicator" id="saved-indicator" style="display:none">Saved</span>
+      </div>
+      <div class="keyboard-hint">
+        <kbd>A</kbd><kbd>B</kbd> <kbd>1</kbd>-<kbd>5</kbd> <kbd>&larr;</kbd><kbd>&rarr;</kbd> <kbd>Enter</kbd>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results overlay -->
+<div class="results-overlay" id="results-overlay">
+  <div class="results-card">
+    <div class="results-header">
+      <div>
+        <div class="results-title">Experiment Results</div>
+        <div style="color:var(--text-2); font-size:12px; margin-top:4px;">Your accuracy at distinguishing AI-written from human-written papers</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div class="results-score">
+          <span class="correct" id="score-correct">0</span><span class="total" id="score-total">/10</span>
+        </div>
+        <button class="results-close" id="results-close" title="Close">&times;</button>
+      </div>
+    </div>
+
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Topic</th>
+          <th>Your Guess</th>
+          <th>Truth</th>
+          <th>Result</th>
+          <th>Confidence</th>
+          <th class="th-rationale">Rationale</th>
+          <th>AI Score</th>
+        </tr>
+      </thead>
+      <tbody id="results-body"></tbody>
+    </table>
+
+    <div class="results-summary" id="results-summary"></div>
+
+    <div class="results-actions">
+      <button class="btn-csv" id="btn-csv-download">Download CSV</button>
+      <button id="btn-results-json">Download JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = 'coffee-ilya-experiment';
+const REVIEWER_KEY = 'coffee-ilya-reviewer';
+const SERVER_BASE = window.location.origin;
+let pairs = [];
+let currentIdx = 0;
+let judgments = {};
+let revealed = false;
+let reviewerName = '';
+let serverOnline = false;
+
+/* ============================================================
+   A/B ASSIGNMENT (deterministic per pair)
+   ============================================================ */
+function seedRandom(seed) {
+  // Simple hash-based approach: use pair_id to seed
+  let h = seed * 2654435761 >>> 0;
+  return (h & 1) === 0;
+}
+
+function getAssignment(pair) {
+  // Returns { a: {source, path}, b: {source, path} }
+  const aiIsA = seedRandom(pair.pair_id);
+  const aiPath = pair.ai_paper.anon_dir + '/main.pdf';
+  const humanPath = pair.human_paper.anon_human_dir + '/anonymized.pdf';
+  if (aiIsA) {
+    return {
+      a: { source: 'ai', path: aiPath, title: pair.ai_paper.title },
+      b: { source: 'human', path: humanPath, title: pair.human_paper.title },
+      aiLabel: 'A'
+    };
+  } else {
+    return {
+      a: { source: 'human', path: humanPath, title: pair.human_paper.title },
+      b: { source: 'ai', path: aiPath, title: pair.ai_paper.title },
+      aiLabel: 'B'
+    };
+  }
+}
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+function loadJudgments() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) judgments = JSON.parse(raw);
+  } catch (e) {
+    judgments = {};
+  }
+}
+
+function saveJudgments() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(judgments));
+}
+
+/* ── Server sync ── */
+async function checkServer() {
+  try {
+    const resp = await fetch(SERVER_BASE + '/api/judgments', { method: 'GET', signal: AbortSignal.timeout(2000) });
+    serverOnline = resp.ok;
+  } catch (e) {
+    serverOnline = false;
+  }
+  updateServerStatus();
+}
+
+function updateServerStatus() {
+  const el = document.getElementById('server-status');
+  const txt = document.getElementById('server-status-text');
+  if (serverOnline) {
+    el.className = 'server-status online';
+    txt.textContent = 'server';
+    el.title = 'Judgment server is connected - judgments are saved to disk';
+  } else {
+    el.className = 'server-status offline';
+    txt.textContent = 'local only';
+    el.title = 'Judgment server not detected - judgments saved to browser only. Run: python judgment_server.py';
+  }
+}
+
+async function saveJudgmentToServer(pairId, judgment) {
+  if (!serverOnline || !reviewerName) return;
+  try {
+    const payload = {
+      reviewer_name: reviewerName,
+      pair_id: pairId,
+      ...judgment
+    };
+    await fetch(SERVER_BASE + '/api/judgment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.warn('Failed to save to server:', e);
+  }
+}
+
+/* ── Reviewer name ── */
+function loadReviewerName() {
+  try {
+    reviewerName = localStorage.getItem(REVIEWER_KEY) || '';
+  } catch (e) {
+    reviewerName = '';
+  }
+}
+
+function saveReviewerName(name) {
+  reviewerName = name.trim();
+  localStorage.setItem(REVIEWER_KEY, reviewerName);
+}
+
+function showReviewerBadge() {
+  if (reviewerName) {
+    const badge = document.getElementById('reviewer-badge');
+    badge.style.display = '';
+    document.getElementById('reviewer-display-name').textContent = reviewerName;
+  }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function updateProgress() {
+  const count = Object.keys(judgments).length;
+  document.getElementById('judged-count').textContent = count;
+  document.getElementById('total-count').textContent = pairs.length;
+  // Update progress bar
+  const pct = pairs.length > 0 ? Math.round(100 * count / pairs.length) : 0;
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+}
+
+function renderPair() {
+  const pair = pairs[currentIdx];
+  const assign = getAssignment(pair);
+
+  // Update nav
+  document.getElementById('btn-prev').disabled = currentIdx === 0;
+  document.getElementById('btn-next').disabled = currentIdx === pairs.length - 1;
+  document.getElementById('pair-select').value = currentIdx;
+
+  // Info bar
+  document.getElementById('info-topic').textContent = pair.ai_paper.topic.replace(/_/g, ' ');
+  document.getElementById('info-rationale').textContent = pair.similarity_rationale;
+
+  // PDFs - paths relative to the server root (server is rooted at meta_ilya/)
+  document.getElementById('pdf-a').src = assign.a.path;
+  document.getElementById('pdf-b').src = assign.b.path;
+
+  // Verdicts (shown only when revealed)
+  const verdictA = document.getElementById('verdict-a');
+  const verdictB = document.getElementById('verdict-b');
+  if (revealed) {
+    verdictA.style.display = '';
+    verdictA.textContent = assign.a.source === 'ai' ? 'AI' : 'HUMAN';
+    verdictA.className = 'label-verdict ' + (assign.a.source === 'ai' ? 'verdict-ai' : 'verdict-human');
+    verdictB.style.display = '';
+    verdictB.textContent = assign.b.source === 'ai' ? 'AI' : 'HUMAN';
+    verdictB.className = 'label-verdict ' + (assign.b.source === 'ai' ? 'verdict-ai' : 'verdict-human');
+  } else {
+    verdictA.style.display = 'none';
+    verdictB.style.display = 'none';
+  }
+
+  // Load existing judgment
+  const j = judgments[pair.pair_id];
+  renderJudgmentForm(j);
+  updateProgress();
+}
+
+function renderJudgmentForm(j) {
+  // Guess radio
+  document.querySelectorAll('.radio-option').forEach(el => {
+    el.classList.remove('selected', 'selected-b');
+  });
+  if (j && j.guess) {
+    const opt = document.getElementById('opt-' + j.guess.toLowerCase());
+    opt.classList.add(j.guess === 'A' ? 'selected' : 'selected-b');
+    opt.querySelector('input').checked = true;
+  } else {
+    document.querySelectorAll('input[name="guess"]').forEach(r => r.checked = false);
+  }
+
+  // Confidence
+  document.querySelectorAll('.conf-btn').forEach(btn => {
+    btn.classList.toggle('selected', j && j.confidence === parseInt(btn.dataset.val));
+  });
+
+  // Rationale
+  document.getElementById('rationale').value = (j && j.rationale) || '';
+
+  // Submit button state
+  updateSaveButton();
+
+  // Saved indicator
+  const indicator = document.getElementById('saved-indicator');
+  if (j && j.guess && j.confidence) {
+    indicator.style.display = '';
+    indicator.textContent = 'Saved';
+  } else {
+    indicator.style.display = 'none';
+  }
+}
+
+function updateSaveButton() {
+  const pair = pairs[currentIdx];
+  const guess = document.querySelector('input[name="guess"]:checked');
+  const conf = document.querySelector('.conf-btn.selected');
+  const btn = document.getElementById('btn-save');
+
+  if (guess && conf) {
+    btn.disabled = false;
+  } else {
+    btn.disabled = true;
+  }
+}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+function showResults() {
+  revealed = true;
+  renderPair(); // re-render to show verdicts
+
+  const tbody = document.getElementById('results-body');
+  tbody.innerHTML = '';
+
+  let correct = 0;
+  let judged = 0;
+  let totalConf = 0;
+  let correctHighConf = 0;
+  let highConfCount = 0;
+
+  pairs.forEach((pair, i) => {
+    const assign = getAssignment(pair);
+    const j = judgments[pair.pair_id];
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.addEventListener('click', () => {
+      currentIdx = i;
+      renderPair();
+    });
+
+    const guessText = j ? ('Paper ' + j.guess) : '--';
+    const truthText = 'Paper ' + assign.aiLabel;
+    const isCorrect = j && j.guess === assign.aiLabel;
+    if (j && j.guess) {
+      judged++;
+      if (isCorrect) correct++;
+      if (j.confidence) {
+        totalConf += j.confidence;
+        if (j.confidence >= 4) {
+          highConfCount++;
+          if (isCorrect) correctHighConf++;
+        }
+      }
+    }
+
+    let resultCell;
+    if (!j || !j.guess) {
+      resultCell = '<span class="result-skip">skipped</span>';
+    } else if (isCorrect) {
+      resultCell = '<span class="result-correct">Correct</span>';
+    } else {
+      resultCell = '<span class="result-wrong">Wrong</span>';
+    }
+
+    const rationaleText = (j && j.rationale) ? j.rationale : '';
+    const rationaleEscaped = rationaleText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    tr.innerHTML = `
+      <td style="font-family:var(--font-mono); color:var(--text-2)">${pair.pair_id}</td>
+      <td style="font-size:11px; color:var(--text-1)">${pair.ai_paper.topic.replace(/_/g, ' ')}</td>
+      <td style="font-family:var(--font-mono)">${guessText}</td>
+      <td style="font-family:var(--font-mono)">${truthText}</td>
+      <td>${resultCell}</td>
+      <td style="font-family:var(--font-mono); color:var(--text-2)">${j && j.confidence ? j.confidence + '/5' : '--'}</td>
+      <td class="td-rationale" title="${rationaleEscaped}" style="color:var(--text-2); font-size:11px;">${rationaleEscaped || '<span style="color:var(--text-3)">--</span>'}</td>
+      <td><span class="score-pill">${pair.ai_paper.score}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-total').textContent = '/' + pairs.length;
+
+  // Summary stats
+  const summary = document.getElementById('results-summary');
+  const avgConf = judged > 0 ? (totalConf / judged).toFixed(1) : '--';
+  const highConfAcc = highConfCount > 0 ? Math.round(100 * correctHighConf / highConfCount) + '%' : '--';
+  const accuracy = judged > 0 ? Math.round(100 * correct / judged) + '%' : '--';
+
+  summary.innerHTML = `
+    <div class="summary-stat">
+      <span class="stat-label">Accuracy</span>
+      <span class="stat-value">${accuracy}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="stat-label">Judged</span>
+      <span class="stat-value">${judged}/${pairs.length}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="stat-label">Avg Confidence</span>
+      <span class="stat-value">${avgConf}/5</span>
+    </div>
+    <div class="summary-stat">
+      <span class="stat-label">High-conf accuracy (4-5)</span>
+      <span class="stat-value">${highConfAcc}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="stat-label">Baseline (random)</span>
+      <span class="stat-value">50%</span>
+    </div>
+  `;
+
+  document.getElementById('results-overlay').classList.add('visible');
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+function exportJSON() {
+  const data = {
+    exported_at: new Date().toISOString(),
+    reviewer: reviewerName,
+    total_pairs: pairs.length,
+    judged: Object.keys(judgments).length,
+    judgments: pairs.map(pair => {
+      const assign = getAssignment(pair);
+      const j = judgments[pair.pair_id];
+      return {
+        pair_id: pair.pair_id,
+        topic: pair.ai_paper.topic,
+        ai_paper_position: assign.aiLabel,
+        guess: j ? j.guess : null,
+        confidence: j ? j.confidence : null,
+        rationale: j ? j.rationale : null,
+        correct: j && j.guess ? j.guess === assign.aiLabel : null,
+        ai_score: pair.ai_paper.score
+      };
+    })
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const safeName = reviewerName ? reviewerName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' : '';
+  a.download = 'experiment_judgments_' + safeName + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   EVENT HANDLERS
+   ============================================================ */
+function setupEvents() {
+  // Navigation
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    if (currentIdx > 0) { currentIdx--; renderPair(); }
+  });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (currentIdx < pairs.length - 1) { currentIdx++; renderPair(); }
+  });
+  document.getElementById('pair-select').addEventListener('change', (e) => {
+    currentIdx = parseInt(e.target.value);
+    renderPair();
+  });
+
+  // Guess selection
+  document.querySelectorAll('.radio-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const val = opt.querySelector('input').value;
+      opt.querySelector('input').checked = true;
+      document.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected', 'selected-b'));
+      opt.classList.add(val === 'A' ? 'selected' : 'selected-b');
+      updateSaveButton();
+    });
+  });
+
+  // Confidence
+  document.querySelectorAll('.conf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.conf-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateSaveButton();
+    });
+  });
+
+  // Save judgment
+  document.getElementById('btn-save').addEventListener('click', saveCurrentJudgment);
+
+  // Reveal
+  document.getElementById('btn-reveal').addEventListener('click', showResults);
+
+  // Export
+  document.getElementById('btn-export').addEventListener('click', exportJSON);
+
+  // Close results and unreveal
+  document.getElementById('results-close').addEventListener('click', () => {
+    document.getElementById('results-overlay').classList.remove('visible');
+    revealed = false;
+    renderPair(); // re-render to hide verdicts
+  });
+  document.getElementById('results-overlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      document.getElementById('results-overlay').classList.remove('visible');
+      revealed = false;
+      renderPair();
+    }
+  });
+
+  // CSV download
+  document.getElementById('btn-csv-download').addEventListener('click', exportCSV);
+
+  // Results JSON download (same as main export)
+  document.getElementById('btn-results-json').addEventListener('click', exportJSON);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Don't capture when typing in textarea
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    // Don't capture if results overlay is showing
+    if (document.getElementById('results-overlay').classList.contains('visible')) {
+      if (e.key === 'Escape') {
+        document.getElementById('results-overlay').classList.remove('visible');
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case 'ArrowLeft':
+        e.preventDefault();
+        if (currentIdx > 0) { currentIdx--; renderPair(); }
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        if (currentIdx < pairs.length - 1) { currentIdx++; renderPair(); }
+        break;
+      case 'a':
+      case 'A':
+        document.getElementById('opt-a').click();
+        break;
+      case 'b':
+      case 'B':
+        document.getElementById('opt-b').click();
+        break;
+      case '1': case '2': case '3': case '4': case '5':
+        document.querySelector(`.conf-btn[data-val="${e.key}"]`).click();
+        break;
+      case 'Enter':
+        if (!document.getElementById('btn-save').disabled) {
+          saveCurrentJudgment();
+        }
+        break;
+    }
+  });
+}
+
+function saveCurrentJudgment() {
+  const pair = pairs[currentIdx];
+  const guessEl = document.querySelector('input[name="guess"]:checked');
+  const confEl = document.querySelector('.conf-btn.selected');
+
+  if (!guessEl || !confEl) return;
+
+  const judgment = {
+    guess: guessEl.value,
+    confidence: parseInt(confEl.dataset.val),
+    rationale: document.getElementById('rationale').value.trim(),
+    reviewer: reviewerName,
+    timestamp: new Date().toISOString()
+  };
+  judgments[pair.pair_id] = judgment;
+  saveJudgments();
+  saveJudgmentToServer(pair.pair_id, judgment);
+  updateProgress();
+
+  // Visual feedback
+  const btn = document.getElementById('btn-save');
+  btn.classList.add('saved');
+  btn.textContent = 'Saved!';
+  const indicator = document.getElementById('saved-indicator');
+  indicator.style.display = '';
+  indicator.textContent = 'Saved';
+
+  setTimeout(() => {
+    btn.classList.remove('saved');
+    btn.textContent = 'Save';
+  }, 1200);
+
+  // Auto-advance after short delay
+  if (currentIdx < pairs.length - 1) {
+    setTimeout(() => {
+      currentIdx++;
+      renderPair();
+    }, 800);
+  }
+}
+
+/* ============================================================
+   CSV EXPORT
+   ============================================================ */
+function exportCSV() {
+  const headers = ['pair_id','topic','guess','truth','correct','confidence','rationale','ai_score'];
+  const rows = [headers.join(',')];
+
+  pairs.forEach(pair => {
+    const assign = getAssignment(pair);
+    const j = judgments[pair.pair_id];
+    const guess = j ? 'Paper ' + j.guess : '';
+    const truth = 'Paper ' + assign.aiLabel;
+    const isCorrect = j && j.guess ? (j.guess === assign.aiLabel ? 'Yes' : 'No') : '';
+    const conf = j && j.confidence ? j.confidence : '';
+    const rationale = j && j.rationale ? '"' + j.rationale.replace(/"/g, '""') + '"' : '';
+    rows.push([pair.pair_id, pair.ai_paper.topic, guess, truth, isCorrect, conf, rationale, pair.ai_paper.score].join(','));
+  });
+
+  const csv = rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const safeName = reviewerName ? reviewerName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' : '';
+  a.download = 'experiment_results_' + safeName + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   NAME MODAL
+   ============================================================ */
+function showNameModal() {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('name-modal-overlay');
+    const input = document.getElementById('reviewer-name-input');
+    const errorEl = document.getElementById('name-error');
+    const btn = document.getElementById('name-submit-btn');
+
+    overlay.classList.remove('hidden');
+    input.focus();
+
+    function submit() {
+      const name = input.value.trim();
+      if (!name) {
+        errorEl.textContent = 'Please enter your name to continue.';
+        input.focus();
+        return;
+      }
+      if (name.length < 2) {
+        errorEl.textContent = 'Name must be at least 2 characters.';
+        input.focus();
+        return;
+      }
+      errorEl.textContent = '';
+      overlay.classList.add('hidden');
+      saveReviewerName(name);
+      showReviewerBadge();
+      resolve(name);
+    }
+
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submit();
+    });
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  try {
+    const resp = await fetch('pairs.json');
+    if (!resp.ok) throw new Error('Failed to load pairs.json: ' + resp.status);
+    pairs = await resp.json();
+  } catch (e) {
+    document.getElementById('app-loading').innerHTML =
+      '<div style="color:var(--red); font-size:14px;">Error loading experiment data</div>' +
+      '<div style="color:var(--text-3); font-size:12px;">' + e.message + '</div>' +
+      '<div style="color:var(--text-3); font-size:11px; margin-top:8px;">Make sure pairs.json is in the same directory as this page.</div>';
+    return;
+  }
+
+  loadJudgments();
+  loadReviewerName();
+
+  // Check server availability
+  await checkServer();
+
+  // Show name modal if no reviewer name saved
+  if (!reviewerName) {
+    document.getElementById('app-loading').style.display = 'none';
+    await showNameModal();
+    document.getElementById('app-loading').style.display = 'flex';
+    // Brief loading flash so transition feels natural
+    await new Promise(r => setTimeout(r, 200));
+  } else {
+    showReviewerBadge();
+  }
+
+  // Populate pair selector
+  const select = document.getElementById('pair-select');
+  pairs.forEach((pair, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    const judged = judgments[pair.pair_id] ? ' *' : '';
+    opt.textContent = 'Pair ' + pair.pair_id + ': ' + pair.ai_paper.topic.replace(/_/g, ' ').slice(0, 30) + judged;
+    select.appendChild(opt);
+  });
+
+  setupEvents();
+
+  document.getElementById('app-loading').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  renderPair();
+}
+
+init();
+</script>
+</body>
+</html>

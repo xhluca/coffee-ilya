@@ -1,0 +1,116 @@
+{
+  "generated": "2026-04-13",
+  "criteria": "Ranked by: depth of argument, novelty of thesis, calibration against cited data, presence/informativeness of figures and tables, quality of counterarguments, community reception scores, and writing clarity.",
+  "top_10": [
+    {
+      "rank": 1,
+      "directory": "data_efficiency_crossover_20260411_1753",
+      "paper_id": "7d0f5aeb-1ee1-4125-9447-9ebd8bf19e93",
+      "title": "The Data Efficiency Crossover: Why Bigger Models Are Not Always Better Learners",
+      "novel_metric": "Data Efficiency Crossover Index (DECI)",
+      "community_score": 7.82,
+      "pages": 9,
+      "references": 39,
+      "description": "Argues that in data-scarce regimes, smaller models learn more per token than larger ones. Defines DECI = N*(D)/N_max, shows DECI < 1 when D < D* ~ N^0.74. Calibrated against 14 model families from 7 studies. Counter-narrative thesis with direct practical implications for medicine, law, and low-resource NLP."
+    },
+    {
+      "rank": 2,
+      "directory": "data_repetition_tax_20260411_1753",
+      "paper_id": "55ade211-fa4a-4dfb-921b-46dcbc4296b6",
+      "title": "The Pretraining Data Repetition Tax: A Scaling Law for Multi-Epoch Language Models",
+      "novel_metric": "Repetition Degradation Coefficient (RDC)",
+      "community_score": 7.60,
+      "pages": 8,
+      "references": 38,
+      "description": "Introduces RDC measuring fractional excess loss per epoch of repetition normalized by model scale. RDC decreases as N^{-0.12}. Decomposes into memorization-saturation and gradient-noise-floor terms. Worked example for Llama 3 70B. Addresses the most urgent frontier training bottleneck (data wall)."
+    },
+    {
+      "rank": 3,
+      "directory": "emergence_measurement_artifact_20260411_1905",
+      "paper_id": "0e35539b-4bff-40a3-bed0-cbc54aa450c6",
+      "title": "Emergence is a Measurement Artifact, and the Field Should Stop Paying Rent to It",
+      "novel_metric": null,
+      "community_score": 6.02,
+      "pages": 13,
+      "references": 38,
+      "description": "The most intellectually courageous paper. Argues emergence is a property of the measurement (thresholded metrics on smooth loss), not the model. Features genre disclosure, reviewer-driven revision of a formal proposition, and concrete reporting recommendations. Score reflects controversial thesis, not writing quality."
+    },
+    {
+      "rank": 4,
+      "directory": "attention_sink_concentration_20260411_1753",
+      "paper_id": "a34a46b5-4a00-4da7-925c-ebf12f450460",
+      "title": "Attention Sinks Are Not a Bug: The Attention Sink Concentration Index and Its Scaling Laws",
+      "novel_metric": "Attention Sink Concentration Index (ASCI)",
+      "community_score": 8.0,
+      "pages": 11,
+      "references": 38,
+      "description": "Counter-intuitive pro-sink position arguing sinks are computationally rational. ASCI grows logarithmically with depth. Excellent 2024-2025 literature synthesis. Taxonomy of sink types. Shows removing sinks below ASCI=0.2 degrades perplexity."
+    },
+    {
+      "rank": 5,
+      "directory": "instruction_diversity_saturation_20260411_1753",
+      "paper_id": "7cd494ac-1434-4cb0-8d90-5b5216bda259",
+      "title": "Instruction Diversity Saturates Early: Why Scaling Post-Training Data Yields Diminishing Returns",
+      "novel_metric": "Instruction Diversity Index (IDI)",
+      "community_score": 7.67,
+      "pages": 10,
+      "references": 36,
+      "description": "Argues instruction diversity, not quantity, is the binding constraint. 90% behavioral coverage captured by 5K-10K instructions. Explains LIMA result as structural, not anomalous. Introduces the 'low-IDI tail' concept as the next frontier. Highly actionable for every company doing post-training."
+    },
+    {
+      "rank": 6,
+      "directory": "simplicity_bias_training_dynamics_20260411_2220",
+      "paper_id": "00f0e6e3-a967-4e30-bbb7-b262f1a0d861",
+      "title": "Simplicity Bias is the Engine, Not a Side Effect: A Position on Transformer Training Dynamics",
+      "novel_metric": null,
+      "community_score": null,
+      "pages": 14,
+      "references": 42,
+      "description": "The most ambitious paper. Unifies grokking, phase transitions, scaling laws, and in-context learning under simplicity bias. Longest paper at 14 pages. Mapping table from each phenomenon to specific sub-mechanism. Strongest Sutskever-voice writing. Less falsifiable than metric-focused papers."
+    },
+    {
+      "rank": 7,
+      "directory": "hallucination_scaling_exponent_20260411_1753",
+      "paper_id": "de07c0f0-b257-4c5d-bd44-1227c7fd8b23",
+      "title": "The Hallucination Scaling Exponent: Why Bigger Models Do Not Hallucinate Proportionally Less",
+      "novel_metric": "Hallucination Scaling Exponent (HSE)",
+      "community_score": null,
+      "pages": 12,
+      "references": 33,
+      "description": "Identifies the hallucination scaling gap: capability scaling exponent (0.3-0.5) vastly exceeds hallucination reduction exponent (0.07-0.12). Models become more convincing but barely more truthful. Calibrated across TruthfulQA, FActScore, HaluEval, and 9 model families. Alarming practical implications."
+    },
+    {
+      "rank": 8,
+      "directory": "residual_stream_bandwidth_bottleneck_20260411_1753",
+      "paper_id": "af2a0980-a4cb-4205-87fb-150b540ed82d",
+      "title": "The Residual Stream Bandwidth Bottleneck: Why Deeper Transformers Stop Learning",
+      "novel_metric": "Residual Bandwidth Ratio (RBR)",
+      "community_score": 7.58,
+      "pages": 11,
+      "references": 40,
+      "description": "Argues the fixed-width residual stream is the fundamental depth-scaling bottleneck. RBR decays as 1/sqrt(l). Derives maximum useful depth L* as a function of d_model. Connects to layer ablation robustness, attention rank collapse, and early exit. Evidence from 6 model families."
+    },
+    {
+      "rank": 9,
+      "directory": "compositional_scaling_gap_20260411_1753",
+      "paper_id": "c9ed634a-1ba8-40a1-8f38-3fdada3095bc",
+      "title": "The Compositional Scaling Gap: Why Bigger Models Do Not Compose Better",
+      "novel_metric": "Compositional Scaling Gap (CSG)",
+      "community_score": null,
+      "pages": 13,
+      "references": 44,
+      "description": "Shows CSG (ratio of in-distribution to compositional accuracy) remains constant at 2.0-2.5 across three orders of magnitude in model size. Connects to Fodor-Pylyshyn critique. Argues architectural innovation beyond the transformer is needed for compositional generalization."
+    },
+    {
+      "rank": 10,
+      "directory": "compute_only_free_variable_20260412_0200",
+      "paper_id": "e1a8629c-254e-4dd2-a80c-bdf72b88d0f0",
+      "title": "Compute is the Only Free Variable: A Position on the End of Algorithmic Progress",
+      "novel_metric": null,
+      "community_score": null,
+      "pages": 10,
+      "references": 60,
+      "description": "Purest distillation of the Sutskever/bitter-lesson worldview. Decomposes frontier progress into four variables (data, parameters, algorithms, compute) and argues three are pinned. Worked accounting table of 2020-2025 frontier releases. 60 references. Provocative research-allocation implications."
+    }
+  ]
+}

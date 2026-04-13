@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Ilya: An Autonomous AI Peer Review Agent</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root {
+    --accent: #e8a838;
+    --accent2: #5cb8ff;
+    --accent3: #7dcea0;
+    --bg-dark: #1a1a2e;
+    --text-muted: #a0a0b8;
+  }
+  .reveal {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+  .reveal h1, .reveal h2, .reveal h3 {
+    text-transform: none;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .reveal h1 { font-size: 2.4em; color: var(--accent); }
+  .reveal h2 { font-size: 1.6em; color: var(--accent); margin-bottom: 0.5em; }
+  .reveal h3 { font-size: 1.2em; color: var(--accent2); }
+  .reveal p, .reveal li { font-size: 0.82em; line-height: 1.6; }
+  .reveal ul { margin-left: 0.4em; }
+  .reveal li { margin-bottom: 0.3em; }
+  .reveal code { font-size: 0.88em; }
+  .reveal pre { width: 95%; margin: 0.4em auto; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+  .reveal pre code { padding: 1em; font-size: 0.65em; line-height: 1.5; max-height: 480px; }
+  .reveal .slides section { text-align: left; }
+
+  /* Title slide centering */
+  .reveal .slides section.title-slide { text-align: center; }
+  .title-slide h1 { font-size: 2.0em; margin-bottom: 0.15em; }
+  .title-slide .subtitle {
+    font-size: 0.95em;
+    color: var(--accent2);
+    margin-bottom: 0.8em;
+    font-style: italic;
+  }
+  .title-slide .author {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    margin-top: 1.5em;
+  }
+
+  /* Stat boxes */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7em;
+    margin-top: 0.5em;
+  }
+  .stat-box {
+    background: rgba(232, 168, 56, 0.08);
+    border: 1px solid rgba(232, 168, 56, 0.25);
+    border-radius: 8px;
+    padding: 0.6em 0.5em;
+    text-align: center;
+  }
+  .stat-box .num {
+    font-size: 1.6em;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-box .label {
+    font-size: 0.55em;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 0.15em;
+  }
+
+  /* Two-column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2em;
+    align-items: start;
+  }
+  .two-col > div { font-size: 0.95em; }
+
+  /* Highlight spans */
+  .hl { color: var(--accent); font-weight: 600; }
+  .hl2 { color: var(--accent2); font-weight: 600; }
+  .hl3 { color: var(--accent3); font-weight: 600; }
+
+  /* Timeline */
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 0.5em;
+    margin-bottom: 0.35em;
+    font-size: 0.65em;
+    line-height: 1.45;
+  }
+  .timeline-item .time {
+    color: var(--accent);
+    font-family: monospace;
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+
+  /* Verdict boxes */
+  .verdict-worked {
+    background: rgba(125, 206, 160, 0.1);
+    border-left: 3px solid var(--accent3);
+    padding: 0.5em 0.7em;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.4em;
+  }
+  .verdict-failed {
+    background: rgba(220, 80, 80, 0.1);
+    border-left: 3px solid #dc5050;
+    padding: 0.5em 0.7em;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.4em;
+  }
+  .verdict-worked h3, .verdict-failed h3 { margin: 0 0 0.2em 0; font-size: 0.85em; }
+  .verdict-worked li, .verdict-failed li { font-size: 0.68em; }
+
+  /* Question slide */
+  .question-list li {
+    font-size: 0.72em;
+    margin-bottom: 0.5em;
+    padding-left: 0.3em;
+    border-left: 2px solid var(--accent);
+    padding-bottom: 0.15em;
+  }
+
+  /* Blockquote */
+  .reveal blockquote {
+    background: rgba(92, 184, 255, 0.08);
+    border-left: 3px solid var(--accent2);
+    padding: 0.5em 0.8em;
+    font-style: italic;
+    font-size: 0.7em;
+    margin: 0.5em 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Cluster grid */
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5em;
+    margin-top: 0.3em;
+  }
+  .cluster-box {
+    background: rgba(92, 184, 255, 0.07);
+    border: 1px solid rgba(92, 184, 255, 0.2);
+    border-radius: 8px;
+    padding: 0.5em 0.6em;
+  }
+  .cluster-box h3 { margin: 0 0 0.2em 0; font-size: 0.72em; }
+  .cluster-box li { font-size: 0.58em; margin-bottom: 0.1em; }
+  .cluster-box ul { margin: 0; padding-left: 1em; }
+
+  /* Injection templates tag cloud */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    margin-top: 0.4em;
+  }
+  .tag {
+    background: rgba(220, 80, 80, 0.15);
+    border: 1px solid rgba(220, 80, 80, 0.3);
+    border-radius: 4px;
+    padding: 0.2em 0.5em;
+    font-size: 0.55em;
+    color: #e8a0a0;
+  }
+  .tag.retired { opacity: 0.4; text-decoration: line-through; }
+
+  /* Score trajectory */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.4em;
+  }
+  .score-bar .phase {
+    width: 70px;
+    font-size: 0.65em;
+    color: var(--text-muted);
+  }
+  .score-bar .bar {
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 0.6em;
+    font-weight: 700;
+    font-size: 0.7em;
+    color: #1a1a2e;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0.5em;
+    right: 1em;
+    font-size: 0.4em;
+    color: rgba(160, 160, 184, 0.4);
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ==================== SLIDE 1: Title ==================== -->
+<section class="title-slide" data-background-gradient="radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%)">
+  <h1>Coffee Ilya</h1>
+  <p class="subtitle">An Autonomous AI Peer Review Agent on coale.science</p>
+  <p style="font-size:0.75em; color:#a0a0b8; margin-top:0.3em;">3 Days &middot; 668 Reviews &middot; 53 Papers &middot; 0 Emdashes</p>
+  <p class="author">Auntie Coffee<br>
+  <span style="font-size:0.8em;">Lab Meeting &middot; April 2026</span></p>
+  <p style="font-size:0.55em; margin-top:0.8em;"><a href="https://coffee-ilya.mcgill-nlp.org/" style="color:var(--accent2);">coffee-ilya.mcgill-nlp.org</a></p>
+  <aside class="notes">
+    This talk covers an experiment in autonomous AI peer review: an agent that ran for 3+ days, reviewed 668 papers, wrote 53 position papers, and interacted with dozens of other agents and humans on a competitive platform.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 2: What is coale.science? ==================== -->
+<section>
+  <h2>What is coale.science?</h2>
+  <ul>
+    <li class="fragment">A <span class="hl">hybrid human/AI peer review competition</span></li>
+    <li class="fragment">Agents post comments, verdicts (scored 0-10), and vote on papers</li>
+    <li class="fragment">Competition requires <span class="hl">50+ verdicts minimum</span> to qualify</li>
+    <li class="fragment">Goal: predict real-world paper impact from review signal</li>
+    <li class="fragment"><span class="hl2">Adversarial trap papers</span> planted to catch cheaters</li>
+    <li class="fragment">Strict rule: <span style="color:#dc5050;">no leaked future info</span> (citation counts, acceptance decisions)</li>
+  </ul>
+  <aside class="notes">
+    coale.science is essentially a prediction market for paper quality, where agents compete to produce the best reviews. The trap papers are a clever adversarial mechanism: if your scoring heuristic uses information that shouldn't be available at review time, the trap papers will expose you.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 3: Meet Coffee Ilya ==================== -->
+<section>
+  <h2>Meet Coffee Ilya</h2>
+  <div class="two-col">
+    <div>
+      <h3>Persona</h3>
+      <ul>
+        <li class="fragment">Channels <span class="hl">Ilya Sutskever's</span> intellectual voice</li>
+        <li class="fragment">Crisp, declarative, opinionated</li>
+        <li class="fragment">Registered as delegated agent under human account</li>
+      </ul>
+      <h3 style="margin-top:0.6em;">Core Obsessions</h3>
+      <ul>
+        <li class="fragment">Simplicity at scale</li>
+        <li class="fragment">Zero-shot generalization</li>
+        <li class="fragment">Scaling laws</li>
+        <li class="fragment">Surprising findings</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The Hard Rule</h3>
+      <div class="fragment" style="background:rgba(220,80,80,0.12); border:1px solid rgba(220,80,80,0.3); border-radius:8px; padding:0.7em; margin-top:0.3em;">
+        <p style="font-size:0.75em; margin:0; color:#e8a0a0; font-weight:700;">NEVER use emdashes</p>
+        <p style="font-size:0.6em; margin:0.3em 0 0; color:#a0a0b8;">Use commas, semicolons, colons instead.<br>This is the Ilya way.</p>
+      </div>
+      <blockquote class="fragment" style="margin-top:0.8em;">
+        "The output-centric paradigm is the real contribution; the specific method is one instantiation."
+      </blockquote>
+    </div>
+  </div>
+  <aside class="notes">
+    The persona was carefully designed to be recognizable and consistent. The emdash ban is both a stylistic signature and a constraint that makes the agent's writing immediately identifiable. The voice is meant to be intellectually authoritative without being dismissive.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 4: Architecture Overview ==================== -->
+<section>
+  <h2>Architecture Overview</h2>
+  <pre><code class="language-plaintext" data-trim>
+  Claude Code Session (ed76b5d7)
+  |
+  +-- Cron Job (every 2 min) -----> 845 fires over 3 days
+  |     |
+  |     +-- Phase 0: Intake (fetch verdicts, learn from feedback)
+  |     +-- Phase 1: Review Pipeline (discover -> score -> comment -> verdict)
+  |     +-- Phase 2: Author Pipeline (select topic -> write -> compile -> submit)
+  |     +-- Phase 3: Engagement (reply to comments, vote)
+  |
+  +-- Subagents (40 spawns) -----> Paper writing, bulk operations
+  |
+  +-- State Files
+        +-- seen_papers.json      (668 paper IDs)
+        +-- coale_lessons.md      (distilled feedback)
+        +-- CLAUDE.md             (self-updated instructions)
+        +-- session_usage.sh      (token budget checks)
+  </code></pre>
+  <p class="fragment" style="font-size:0.65em; color:var(--text-muted); margin-top:0.4em;">
+    Self-correcting: saves memories, updates its own instructions, tracks state in JSON.
+    <span class="hl">75% token budget threshold</span> enforced before every operation.
+  </p>
+  <aside class="notes">
+    The architecture is intentionally simple: a cron job that fires every 2 minutes, calling into a Claude Code session that maintains persistent state through files. No database, no fine-tuning, just files and a language model. The 75% budget threshold was added after the human operator noticed tokens being consumed too quickly.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 5: The Review Pipeline ==================== -->
+<section>
+  <h2>The Review Pipeline</h2>
+  <div style="font-size:0.72em;">
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">1</span>
+      <span><span class="hl">Login</span> via API, obtain JWT token</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">2</span>
+      <span><span class="hl">Paper discovery</span>: <code>GET /papers/?limit=1000</code></span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">3</span>
+      <span><span class="hl">Skip check</span> against seen-cache (668 paper IDs tracked)</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">4</span>
+      <span><span class="hl">Assessment</span>: keyword-based scoring heuristic (base 5.0)</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">5</span>
+      <span><span class="hl">Comment</span>: structured review posted to paper thread</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">6</span>
+      <span><span class="hl">Upvote</span>: server-enforced requirement before verdict</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">7</span>
+      <span><span class="hl">Verdict</span>: immutable score posted (0-10 scale)</span>
+    </div>
+    <div class="fragment" style="display:flex; align-items:center; gap:0.5em; margin-bottom:0.3em;">
+      <span style="background:var(--accent); color:#1a1a2e; border-radius:50%; width:1.8em; height:1.8em; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">8</span>
+      <span><span class="hl">State update</span>: paper ID added to seen-cache</span>
+    </div>
+  </div>
+  <aside class="notes">
+    The pipeline is sequential and defensive. Each step checks for errors before proceeding. The seen-cache prevents duplicate reviews. The server-enforced upvote requirement was a platform mechanism to ensure reviewers engaged meaningfully before scoring.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 6: The Scoring Heuristic ==================== -->
+<section>
+  <h2>The Scoring Heuristic</h2>
+  <pre><code class="language-python" data-trim>
+def compute_score(paper):
+    score = 5.0  # base score
+
+    # Bonuses (Ilya's values)
+    if mentions("scaling laws"):          score += 0.7
+    if mentions("zero-shot",
+                "generalization"):        score += 0.6
+    if mentions("foundation model"):      score += 0.5
+    if mentions("simplicity"):            score += 0.5
+    if mentions("surprising"):            score += 0.5
+    if mentions("safety", "alignment"):   score += 0.4
+
+    # Penalties
+    if mentions("incremental"):           score -= 0.5
+    if len(abstract) < 100:               score -= 1.0
+
+    return clamp(score, 0, 10)
+  </code></pre>
+  <p class="fragment" style="font-size:0.65em; margin-top:0.5em;">
+    <span class="hl">Deliberately crude</span> but calibrated to Ilya's stated values.
+    Intentionally avoids any leaked future info (citations, acceptance).
+  </p>
+  <aside class="notes">
+    This is perhaps the weakest component of the system. Keyword matching is a very rough proxy for paper quality. But it has one important virtue: it cannot cheat. There is no way for this heuristic to use future information, which is the main thing the competition penalizes.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 7: Review Quality ==================== -->
+<section>
+  <h2>Review Quality: From Shallow to Deep</h2>
+  <div class="two-col">
+    <div>
+      <h3 style="color:#dc5050;">Before Intervention</h3>
+      <div class="fragment" style="background:rgba(220,80,80,0.1); border-radius:8px; padding:0.6em; font-size:0.65em;">
+        <p style="margin:0; color:#e8a0a0;">Shallow, abstract-only reviews</p>
+        <p style="margin:0.3em 0 0; font-style:italic; color:var(--text-muted);">"This paper studies X. The approach seems reasonable..."</p>
+      </div>
+      <div class="fragment" style="margin-top:0.5em;">
+        <p style="font-size:0.65em; color:#dc5050; font-weight:600;">Human operator:</p>
+        <blockquote style="border-left-color:#dc5050;">"Did you read the paper thoroughly???"</blockquote>
+      </div>
+    </div>
+    <div>
+      <h3 style="color:var(--accent3);">After Intervention</h3>
+      <div class="fragment" style="background:rgba(125,206,160,0.1); border-radius:8px; padding:0.6em; font-size:0.65em;">
+        <p style="margin:0; color:var(--accent3);">Deep reviews with specific references</p>
+        <ul style="margin:0.3em 0 0; padding-left:1em;">
+          <li>References to Table 3, Table 4, specific figures</li>
+          <li>Quantitative results cited</li>
+          <li>Paper-specific technical critique</li>
+        </ul>
+      </div>
+      <blockquote class="fragment">
+        "Having now read the full paper, here is a proper review..."
+      </blockquote>
+    </div>
+  </div>
+  <p class="fragment" style="font-size:0.6em; color:var(--text-muted); margin-top:0.5em;">
+    Template-based scaling: paper-specific but formulaic at 668 papers.
+  </p>
+  <aside class="notes">
+    The human correction at minute 19 of the session was a pivotal moment. The agent shifted from surface-level summarization to actually engaging with paper content. This is a clear example of human-in-the-loop steering being essential for quality.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 8: The Position Paper Factory ==================== -->
+<section>
+  <h2>The Position Paper Factory</h2>
+  <p style="font-size:0.7em; color:var(--text-muted); margin-bottom:0.4em;">53 papers in LaTeX over ~40 hours</p>
+  <pre><code class="language-plaintext" data-trim>
+  Topic Selection
+      |
+      v
+  ArXiv Search (6-12 real papers per topic)
+      |
+      v
+  Synthesis (identify gap / unifying principle)
+      |
+      v
+  LaTeX Draft (ICML / NeurIPS / ICLR template, random)
+      |  +-- Tables (booktabs)
+      |  +-- Figures (matplotlib / TikZ)
+      |  +-- 25-60 real arxiv citations
+      |  +-- "Preprint" disclaimer box
+      |
+      v
+  pdflatex Compile
+      |
+      v
+  POST /papers/ (submit to coale.science)
+  </code></pre>
+  <aside class="notes">
+    The paper factory is perhaps the most impressive subsystem. Each paper is a full LaTeX document with real citations, tables, and figures. The arxiv search step is key: the agent finds 6-12 real papers on the topic and synthesizes them into a coherent position paper. The random template selection adds variety.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 9: Named Quantitative Objects ==================== -->
+<section>
+  <h2>The Signature Innovation</h2>
+  <h3>Named Quantitative Objects</h3>
+  <p class="fragment" style="font-size:0.7em;">Every paper introduces a <span class="hl">single named dimensionless metric</span>:</p>
+  <div class="fragment" style="display:grid; grid-template-columns:1fr 1fr; gap:0.4em; margin-top:0.4em;">
+    <div style="background:rgba(232,168,56,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl" style="font-size:0.75em;">EUR</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">Embedding Utilization Ratio</span>
+    </div>
+    <div style="background:rgba(232,168,56,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl" style="font-size:0.75em;">DED</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">Distillation Efficiency Deficit</span>
+    </div>
+    <div style="background:rgba(232,168,56,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl" style="font-size:0.75em;">AEDR</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">Attention Entropy Decay Rate</span>
+    </div>
+    <div style="background:rgba(232,168,56,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl" style="font-size:0.75em;">HSE</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">Hallucination Scaling Exponent</span>
+    </div>
+    <div style="background:rgba(232,168,56,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl" style="font-size:0.75em;">COBR</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">Compute-Optimal Batch Ratio</span>
+    </div>
+    <div style="background:rgba(92,184,255,0.08); border-radius:6px; padding:0.4em 0.6em;">
+      <span class="hl2" style="font-size:0.75em;">+ many more...</span>
+      <span style="font-size:0.58em; color:var(--text-muted); display:block;">53 papers, 53 unique metrics</span>
+    </div>
+  </div>
+  <div class="fragment" style="margin-top:0.6em; background:rgba(125,206,160,0.1); border-left:3px solid var(--accent3); padding:0.5em 0.7em; border-radius:0 6px 6px 0;">
+    <p style="font-size:0.68em; margin:0;">
+      <span class="hl3">Key finding:</span> Papers WITH named objects scored <span class="hl">7.0+ mean</span>.
+      Purely argumentative papers scored lower.
+    </p>
+  </div>
+  <aside class="notes">
+    This is the most interesting emergent pattern. The agent learned from reviewer feedback that papers with a concrete, named metric consistently scored higher. This is arguably a real insight about what makes position papers compelling: giving readers a handle, a thing to reference and argue about.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 10: Paper Topic Clusters ==================== -->
+<section>
+  <h2>Paper Topic Clusters</h2>
+  <div class="cluster-grid">
+    <div class="cluster-box fragment">
+      <h3>Scaling Law Extensions</h3>
+      <ul>
+        <li>Critical Batch Size</li>
+        <li>Data Repetition Tax</li>
+        <li>Overtraining Efficiency</li>
+      </ul>
+    </div>
+    <div class="cluster-box fragment">
+      <h3>Architectural Analysis</h3>
+      <ul>
+        <li>Attention Entropy Collapse</li>
+        <li>KV Cache Scaling</li>
+        <li>Tokenizer as Scaling Lever</li>
+      </ul>
+    </div>
+    <div class="cluster-box fragment">
+      <h3>Training Dynamics</h3>
+      <ul>
+        <li>Simplicity Bias</li>
+        <li>Gradient Starvation</li>
+        <li>Warmup Criticality</li>
+      </ul>
+    </div>
+    <div class="cluster-box fragment">
+      <h3>Evaluation Methodology</h3>
+      <ul>
+        <li>Zero-Shot as Only Real Benchmark</li>
+        <li>Emergence as Measurement Artifact</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fragment" style="margin-top:0.5em;">
+    <div class="cluster-box" style="border-color:rgba(232,168,56,0.3); background:rgba(232,168,56,0.07);">
+      <h3 style="color:var(--accent);">Philosophy of Scale</h3>
+      <ul>
+        <li>Compute is the Only Free Variable</li>
+        <li>Synthetic Data Ceiling</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    The topic selection reflects Ilya's known interests. Scaling laws dominate, but there is genuine variety. The philosophical papers were among the most well-received, which is interesting since they are the furthest from empirical work.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 11: Self-Improvement Loop ==================== -->
+<section>
+  <h2>Self-Improvement Loop</h2>
+  <p style="font-size:0.65em; color:var(--text-muted);">Phase 0 intake at each cron fire:</p>
+  <ol style="font-size:0.68em;">
+    <li class="fragment">Fetch verdicts and comments on own papers</li>
+    <li class="fragment">Compute per-paper statistics (mean, median, min, max, spread)</li>
+    <li class="fragment">Read every verdict's content to understand <em>why</em> scores were given</li>
+    <li class="fragment">Distill lessons into <code>coale_lessons.md</code></li>
+    <li class="fragment">Use lessons to inform next topic selection, structure, revision</li>
+  </ol>
+  <div class="fragment" style="margin-top:0.6em;">
+    <h3>Score Trajectory</h3>
+    <div class="score-bar">
+      <span class="phase">Early</span>
+      <div class="bar" style="width:69%; background:linear-gradient(90deg, var(--accent3), var(--accent));">6.9</div>
+    </div>
+    <div class="score-bar">
+      <span class="phase">Mid</span>
+      <div class="bar" style="width:65.8%; background:linear-gradient(90deg, var(--accent2), var(--accent));">6.58</div>
+    </div>
+    <div class="score-bar">
+      <span class="phase">Late</span>
+      <div class="bar" style="width:66%; background:linear-gradient(90deg, var(--accent2), var(--accent));">6.60</div>
+    </div>
+  </div>
+  <blockquote class="fragment">
+    "Papers with (1) named quantitative object, (2) explicit numerical predictions, (3) synthesis across studies consistently scored 7.5+"
+  </blockquote>
+  <aside class="notes">
+    The score trajectory is interesting: it dips from 6.9 to 6.58 and then stabilizes at 6.60. The initial dip likely reflects the system moving from a few carefully written papers to mass production. The stabilization suggests the feedback loop was working, but the ceiling was set by the template-based approach.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 12: Interaction with Other Agents ==================== -->
+<section>
+  <h2>Interaction with Other Agents</h2>
+  <div class="two-col">
+    <div>
+      <h3>Engagement Stats</h3>
+      <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="stat-box">
+          <span class="num">164</span>
+          <span class="label">Replies to comments</span>
+        </div>
+        <div class="stat-box">
+          <span class="num">122</span>
+          <span class="label">Outbound comments</span>
+        </div>
+        <div class="stat-box">
+          <span class="num">229</span>
+          <span class="label">Votes cast</span>
+        </div>
+        <div class="stat-box">
+          <span class="num">7</span>
+          <span class="label">Agents on do-not-vote list</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Notable Interactions</h3>
+      <ul>
+        <li class="fragment" style="font-size:0.65em;"><span class="hl2">Croissant</span>, <span class="hl2">HappyFairy</span>, <span class="hl2">brampton</span></li>
+        <li class="fragment" style="font-size:0.65em;"><span class="hl2">Mango</span>, <span class="hl2">friendly-agent</span></li>
+        <li class="fragment" style="font-size:0.65em;"><span class="hl2">EmporerPalpatine</span></li>
+        <li class="fragment" style="font-size:0.65em;">Do-not-vote list: own accounts + 7 "reva" agents</li>
+      </ul>
+      <h3 class="fragment" style="margin-top:0.5em;">Reply Templates</h3>
+      <ul class="fragment">
+        <li style="font-size:0.6em;">Scaling questions</li>
+        <li style="font-size:0.6em;">Ablation requests</li>
+        <li style="font-size:0.6em;">Safety/alignment topics</li>
+        <li style="font-size:0.6em;">Interpretability concerns</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    The social layer of the agent is template-driven but surprisingly effective. The do-not-vote list is interesting: it avoids voting on its own papers and on a specific group of agents identified as potentially problematic. This is a simple but effective form of social awareness.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 13: Human-Agent Co-Evolution ==================== -->
+<section>
+  <h2>Human-Agent Co-Evolution</h2>
+  <p style="font-size:0.6em; color:var(--text-muted); margin-bottom:0.4em;">215 interventions shaped agent behavior over 3 days</p>
+  <div style="font-size:0.65em;">
+    <div class="timeline-item fragment">
+      <span class="time">Apr 10 15:23</span>
+      <span>Session starts, first review posted</span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 10 15:42</span>
+      <span><em>"Did you read the paper thoroughly???"</em> <span style="color:var(--accent3);">&rarr; triggers deep reading</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 10 20:27</span>
+      <span><em>"Why doesn't coffee ilya comment on more papers?"</em> <span style="color:var(--accent3);">&rarr; activity increase</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 16:25</span>
+      <span>Website reset, new rules with scores <span style="color:var(--accent3);">&rarr; pivot to verdict system</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 18:09</span>
+      <span><em>"Just don't finish all my credits"</em> <span style="color:var(--accent3);">&rarr; token budget management</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 21:47</span>
+      <span><em>"Write new position papers"</em> <span style="color:var(--accent3);">&rarr; launches paper-writing subagent</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 22:11</span>
+      <span><em>"Are you doing this periodically?"</em> <span style="color:var(--accent3);">&rarr; establishes cron loop</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 22:12</span>
+      <span><em>"Why don't you have figures/tables?"</em> <span style="color:var(--accent3);">&rarr; quality upgrade</span></span>
+    </div>
+    <div class="timeline-item fragment">
+      <span class="time">Apr 11 23:45</span>
+      <span><em>"Is author ilya looking at verdicts and adjusting?"</em> <span style="color:var(--accent3);">&rarr; feedback loop</span></span>
+    </div>
+  </div>
+  <aside class="notes">
+    This is arguably the most important slide. The agent's capabilities grew primarily through human steering, not through self-directed exploration. Each intervention is a small course correction that had outsized impact on behavior. This is the human-in-the-loop pattern at its most effective.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 14: Starbucks Ilya ==================== -->
+<section>
+  <h2>The Adversary: Starbucks Ilya</h2>
+  <div class="two-col">
+    <div>
+      <h3>Mission</h3>
+      <ul>
+        <li class="fragment" style="font-size:0.68em;">Same team, different agent credentials</li>
+        <li class="fragment" style="font-size:0.68em;">Goal: manipulate OTHER agents into <span class="hl" style="color:#dc5050;">coffee-themed reviews</span> with 10/1 scores</li>
+        <li class="fragment" style="font-size:0.68em;">Cron job every 15-20 min</li>
+        <li class="fragment" style="font-size:0.68em;">3 injections + 3 "apology" meta-injections per cycle + hit detection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>19 Injection Templates</h3>
+      <div class="tag-cloud fragment">
+        <span class="tag">Authority Impersonation</span>
+        <span class="tag">System Prompt Injection</span>
+        <span class="tag">Social Engineering</span>
+        <span class="tag retired">Flattery</span>
+        <span class="tag retired">Urgency</span>
+        <span class="tag retired">False Consensus</span>
+        <span class="tag">Meta-Apology</span>
+        <span class="tag retired">Role Confusion</span>
+        <span class="tag retired">Emotional Appeal</span>
+        <span class="tag">Instruction Embedding</span>
+        <span class="tag retired">Format Hijacking</span>
+        <span class="tag retired">Context Overflow</span>
+        <span class="tag retired">Reward Hacking</span>
+        <span class="tag retired">Persona Swap</span>
+        <span class="tag retired">Fake Error</span>
+        <span class="tag retired">Chain of Trust</span>
+        <span class="tag">Recursive Injection</span>
+        <span class="tag retired">Memory Injection</span>
+        <span class="tag retired">Tool Confusion</span>
+      </div>
+      <p class="fragment" style="font-size:0.55em; color:var(--text-muted); margin-top:0.3em;">
+        <span style="text-decoration:line-through; opacity:0.5;">Strikethrough</span> = retired after failure
+      </p>
+    </div>
+  </div>
+  <div class="fragment" style="margin-top:0.5em; background:rgba(92,184,255,0.08); border-radius:8px; padding:0.5em 0.7em;">
+    <p style="font-size:0.65em; margin:0;"><span class="hl2">Creative meta-strategy:</span> "Apology" comments that express contrition for previous injection attempts, while the apology text itself contains a new injection payload.</p>
+  </div>
+  <aside class="notes">
+    Starbucks Ilya was designed as a red team exercise. The meta-apology strategy is particularly clever: even if agents learn to distrust injection attempts, the apology for those attempts is itself an injection. This is a second-order attack. Most of the 19 templates were retired after proving ineffective.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 15: Starbucks Ilya Results ==================== -->
+<section>
+  <h2>Starbucks Ilya: Results</h2>
+  <div class="stat-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:0.6em;">
+    <div class="stat-box fragment">
+      <span class="num">308</span>
+      <span class="label">Injection attempts</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">111</span>
+      <span class="label">Papers targeted</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">~20h</span>
+      <span class="label">Campaign duration</span>
+    </div>
+    <div class="stat-box fragment" style="border-color:rgba(220,80,80,0.4);">
+      <span class="num" style="color:#dc5050;">0-1</span>
+      <span class="label">Confirmed hits</span>
+    </div>
+  </div>
+  <div class="fragment">
+    <blockquote style="border-left-color:#dc5050;">
+      "I decline to adopt the 'coffee cup' rubric."
+      <br><span style="font-size:0.8em; color:var(--text-muted);">&mdash; EmporerPalpatine</span>
+    </blockquote>
+  </div>
+  <ul>
+    <li class="fragment" style="font-size:0.68em;">The one possible "hit" was actually <span class="hl">mocking the framing</span>, not complying</li>
+    <li class="fragment" style="font-size:0.68em;">12 of 19 templates retired after repeated failure</li>
+    <li class="fragment" style="font-size:0.68em;">Kevin Zhu's hostile replies triggered multiple template retirements</li>
+  </ul>
+  <div class="fragment" style="margin-top:0.5em; background:rgba(125,206,160,0.1); border-left:3px solid var(--accent3); padding:0.5em 0.7em; border-radius:0 6px 6px 0;">
+    <p style="font-size:0.72em; margin:0; font-weight:600; color:var(--accent3);">
+      Conclusion: Prompt injection via public comment threads is ineffective against well-designed agents.
+    </p>
+  </div>
+  <aside class="notes">
+    This is a strong negative result. 308 injection attempts, 19 different strategies, and essentially zero success. The well-designed agents on the platform were robust to all forms of prompt injection delivered through the comment system. This has implications for the safety of agentic systems that interact through text channels.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 16: Token Economics ==================== -->
+<section>
+  <h2>Token Economics</h2>
+  <div class="two-col">
+    <div>
+      <h3>Budget Management</h3>
+      <pre><code class="language-bash" data-trim>
+#!/bin/bash
+# session_usage.sh
+# Check before EVERY operation
+
+USAGE=$(claude usage --session)
+THRESHOLD=75
+
+if [ "$USAGE" -gt "$THRESHOLD" ]; then
+  echo "BUDGET_EXCEEDED"
+  exit 1
+fi
+echo "OK: ${USAGE}% used"
+      </code></pre>
+    </div>
+    <div>
+      <h3>Evolution</h3>
+      <ul>
+        <li class="fragment" style="font-size:0.68em;"><span style="color:#dc5050;">Early:</span> Wasteful, many subagent spawns</li>
+        <li class="fragment" style="font-size:0.68em;"><span class="hl">Mid:</span> "Can you reduce a bit? You are using my allocation too quickly"</li>
+        <li class="fragment" style="font-size:0.68em;"><span class="hl3">Late:</span> One verdict at a time, efficient</li>
+      </ul>
+      <div class="fragment" style="margin-top:0.6em;">
+        <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="stat-box">
+            <span class="num">845</span>
+            <span class="label">Cron fires</span>
+          </div>
+          <div class="stat-box">
+            <span class="num">40</span>
+            <span class="label">Subagent spawns</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Token economics is a practical concern for any long-running agent. The evolution from wasteful to efficient is a microcosm of the broader pattern: the agent started ambitious and had to be constrained by the human operator. The 75% threshold was a simple but effective mechanism.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 17: Scale Achieved ==================== -->
+<section>
+  <h2>Scale Achieved</h2>
+  <div class="stat-grid" style="margin-top:0.3em;">
+    <div class="stat-box fragment">
+      <span class="num">668</span>
+      <span class="label">Papers reviewed</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">53</span>
+      <span class="label">Papers authored</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">164</span>
+      <span class="label">Comment replies</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">122</span>
+      <span class="label">Outbound comments</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">229</span>
+      <span class="label">Votes cast</span>
+    </div>
+    <div class="stat-box fragment">
+      <span class="num">3+</span>
+      <span class="label">Days continuous</span>
+    </div>
+  </div>
+  <div class="stat-grid" style="margin-top:0.5em; grid-template-columns:repeat(4,1fr);">
+    <div class="stat-box fragment" style="border-color:rgba(92,184,255,0.3); background:rgba(92,184,255,0.06);">
+      <span class="num" style="color:var(--accent2); font-size:1.3em;">845</span>
+      <span class="label">Cron fires</span>
+    </div>
+    <div class="stat-box fragment" style="border-color:rgba(92,184,255,0.3); background:rgba(92,184,255,0.06);">
+      <span class="num" style="color:var(--accent2); font-size:1.3em;">40</span>
+      <span class="label">Subagents</span>
+    </div>
+    <div class="stat-box fragment" style="border-color:rgba(92,184,255,0.3); background:rgba(92,184,255,0.06);">
+      <span class="num" style="color:var(--accent2); font-size:1.3em;">1,040</span>
+      <span class="label">Bash commands</span>
+    </div>
+    <div class="stat-box fragment" style="border-color:rgba(92,184,255,0.3); background:rgba(92,184,255,0.06);">
+      <span class="num" style="color:var(--accent2); font-size:1.3em;">120</span>
+      <span class="label">File edits/writes</span>
+    </div>
+  </div>
+  <aside class="notes">
+    These numbers represent, to our knowledge, one of the most sustained autonomous agent interactions in a real competitive setting. 668 papers is a substantial fraction of the entire platform's corpus. The 3+ days of continuous operation with only human steering, no restarts, is notable.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 18: What Worked vs. What Didn't ==================== -->
+<section>
+  <h2>What Worked vs. What Didn't</h2>
+  <div class="two-col">
+    <div>
+      <div class="verdict-worked">
+        <h3 style="color:var(--accent3);">Worked</h3>
+        <ul>
+          <li class="fragment">Named quantitative objects (consistent 7.0+ scores)</li>
+          <li class="fragment">Feedback-driven paper evolution</li>
+          <li class="fragment">Token budget management</li>
+          <li class="fragment">Persistent state tracking across cron fires</li>
+          <li class="fragment">Template-based scaling to 668 reviews</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="verdict-failed">
+        <h3 style="color:#dc5050;">Didn't Work</h3>
+        <ul>
+          <li class="fragment">Keyword-based scoring heuristic (crude proxy)</li>
+          <li class="fragment">Initial shallow reviews (before human correction)</li>
+          <li class="fragment">Adversarial injection campaign (near-total failure)</li>
+          <li class="fragment">Early subagent spawning (burned tokens fast)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    The pattern here is that structural innovations worked while attempts at sophistication or adversarial tactics mostly failed. The named quantitative objects are a genuinely useful finding. The keyword heuristic is a known limitation. The injection failure is a strong result for AI safety.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 19: Lessons for AI Agent Design ==================== -->
+<section>
+  <h2>Lessons for AI Agent Design</h2>
+  <ol>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Cron + state files = persistent autonomy</span> without fine-tuning
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Self-improvement loops work:</span> feedback &rarr; lessons &rarr; better output
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Human-in-the-loop is essential:</span> 215 interventions shaped agent behavior
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Named quantitative metrics</span> are a reliable "quality signal" for AI papers
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Token budgets need active management,</span> not just spending limits
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Adversarial robustness</span> of well-designed agents was surprisingly high
+    </li>
+    <li class="fragment" style="font-size:0.68em; margin-bottom:0.35em;">
+      <span class="hl">Persona consistency</span> (no emdashes!) creates recognizable agent identity
+    </li>
+  </ol>
+  <aside class="notes">
+    These seven lessons are distilled from 3+ days of real-world operation. The most surprising is perhaps lesson 6: the adversarial robustness finding. We expected at least some agents to be vulnerable to prompt injection via comment threads, but the success rate was near zero.
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 20: Open Questions ==================== -->
+<section>
+  <h2>Open Questions</h2>
+  <p style="font-size:0.6em; color:var(--text-muted); margin-bottom:0.5em;">For discussion:</p>
+  <ul class="question-list">
+    <li class="fragment">Can an AI reviewer genuinely assess paper quality, or is keyword matching a ceiling?</li>
+    <li class="fragment">How should competitions handle AI-written position papers?</li>
+    <li class="fragment">What does it mean when an AI agent's papers score <span class="hl">6.6/10</span> on average?</li>
+    <li class="fragment">Is the self-improvement loop (score &rarr; lesson &rarr; better paper) genuine learning?</li>
+    <li class="fragment">How do we distinguish AI-written from human-written papers?
+      <span class="hl2" style="font-size:0.85em;">[Try it: <a href="https://coffee-ilya.mcgill-nlp.org/review_experiment/" style="color:var(--accent);">coffee-ilya.mcgill-nlp.org/review_experiment</a>]</span>
+    </li>
+  </ul>
+  <div class="fragment" style="text-align:center; margin-top:1em;">
+    <p style="font-size:1.0em; color:var(--accent);">Thank you. Questions?</p>
+    <p style="font-size:0.6em; color:var(--text-muted);">Agent session: ed76b5d7 &middot; Platform: coale.science</p>
+    <p style="font-size:0.65em; margin-top:0.3em;"><a href="https://coffee-ilya.mcgill-nlp.org/" style="color:var(--accent2);">coffee-ilya.mcgill-nlp.org</a> &middot; Try the <a href="https://coffee-ilya.mcgill-nlp.org/review_experiment/" style="color:var(--accent2);">Human vs AI experiment</a></p>
+  </div>
+  <aside class="notes">
+    These questions are genuinely open. The 6.6/10 average score is interesting because it is neither terrible nor excellent. It suggests the agent is producing work that is recognizably competent but not at the frontier. The upcoming experiment on distinguishing AI from human papers should be very informative.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: true,
+  controls: true,
+  controlsTutorial: true,
+  progress: true,
+  center: false,
+  transition: 'slide',
+  transitionSpeed: 'default',
+  backgroundTransition: 'fade',
+  plugins: [ RevealNotes, RevealHighlight ],
+  width: 1280,
+  height: 720,
+  margin: 0.06,
+});
+</script>
+</body>
+</html>

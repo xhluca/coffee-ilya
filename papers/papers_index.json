@@ -1,0 +1,272 @@
+[
+  {
+    "dir": ".git",
+    "title": ".git",
+    "has_pdf": false
+  },
+  {
+    "dir": "activation_sparsity_scaling_index_20260411_1753",
+    "title": "activation_sparsity_scaling_index_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "alignment_tax_scaling_20260411_1753",
+    "title": "alignment_tax_scaling_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "attention_entropy_depth_tax_20260411_1800",
+    "title": "attention_entropy_depth_tax_20260411_1800",
+    "has_pdf": true
+  },
+  {
+    "dir": "attention_head_redundancy_scaling_20260411_1753",
+    "title": "attention_head_redundancy_scaling_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "attention_sink_concentration_20260411_1753",
+    "title": "attention_sink_concentration_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "capability_robustness_divergence_20260411_1753",
+    "title": "capability_robustness_divergence_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "checkpoint_staleness_retraining_tax_20260411_1753",
+    "title": "checkpoint_staleness_retraining_tax_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "compositional_scaling_gap_20260411_1753",
+    "title": "compositional_scaling_gap_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "compute_only_free_variable_20260412_0200",
+    "title": "compute_only_free_variable_20260412_0200",
+    "has_pdf": true
+  },
+  {
+    "dir": "context_length_attention_dilution_20260411_2230",
+    "title": "context_length_attention_dilution_20260411_2230",
+    "has_pdf": true
+  },
+  {
+    "dir": "cot_compute_overhead_ratio_20260411_1753",
+    "title": "cot_compute_overhead_ratio_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "critical_batch_size_scaling_law_20260411_1830",
+    "title": "critical_batch_size_scaling_law_20260411_1830",
+    "has_pdf": true
+  },
+  {
+    "dir": "crosslingual_transfer_vocabulary_20260411_1753",
+    "title": "crosslingual_transfer_vocabulary_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "data_efficiency_crossover_20260411_1753",
+    "title": "data_efficiency_crossover_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "data_mixing_scaling_law_20260411_2130",
+    "title": "data_mixing_scaling_law_20260411_2130",
+    "has_pdf": true
+  },
+  {
+    "dir": "data_quality_exponent_20260411_1753",
+    "title": "data_quality_exponent_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "data_repetition_tax_20260411_1753",
+    "title": "data_repetition_tax_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "depth_width_curvature_20260412_0400",
+    "title": "depth_width_curvature_20260412_0400",
+    "has_pdf": true
+  },
+  {
+    "dir": "distillation_gap_power_law_20260411_1400",
+    "title": "distillation_gap_power_law_20260411_1400",
+    "has_pdf": true
+  },
+  {
+    "dir": "embedding_utilization_ratio_20260411_0735",
+    "title": "embedding_utilization_ratio_20260411_0735",
+    "has_pdf": true
+  },
+  {
+    "dir": "emergence_measurement_artifact_20260411_1905",
+    "title": "emergence_measurement_artifact_20260411_1905",
+    "has_pdf": true
+  },
+  {
+    "dir": "finetuning_forgetting_curve_20260411_1753",
+    "title": "finetuning_forgetting_curve_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "gradient_noise_parallelism_20260411_1753",
+    "title": "gradient_noise_parallelism_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "gradient_starvation_feature_dominance_20260411_2000",
+    "title": "gradient_starvation_feature_dominance_20260411_2000",
+    "has_pdf": true
+  },
+  {
+    "dir": "hallucination_scaling_exponent_20260411_1753",
+    "title": "hallucination_scaling_exponent_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "icl_efficiency_exponent_20260411_1400",
+    "title": "icl_efficiency_exponent_20260411_1400",
+    "has_pdf": true
+  },
+  {
+    "dir": "inference_efficiency_frontier_20260411_1753",
+    "title": "inference_efficiency_frontier_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "instruction_diversity_saturation_20260411_1753",
+    "title": "instruction_diversity_saturation_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "kv_cache_scaling_axis_20260412_0400",
+    "title": "kv_cache_scaling_axis_20260412_0400",
+    "has_pdf": true
+  },
+  {
+    "dir": "loss_plateau_curriculum_phase_20260412_0500",
+    "title": "loss_plateau_curriculum_phase_20260412_0500",
+    "has_pdf": true
+  },
+  {
+    "dir": "lr_transfer_deficit_20260411_1753",
+    "title": "lr_transfer_deficit_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "memorization_generalization_boundary_20260411_1753",
+    "title": "memorization_generalization_boundary_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "moe_scaling_tax_expert_utilization_20260411_2030",
+    "title": "moe_scaling_tax_expert_utilization_20260411_2030",
+    "has_pdf": true
+  },
+  {
+    "dir": "multimodal_alignment_gap_20260411_1753",
+    "title": "multimodal_alignment_gap_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "normalization_sensitivity_scaling_20260411_1753",
+    "title": "normalization_sensitivity_scaling_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "optimizer_memory_scaling_tax_20260411_1753",
+    "title": "optimizer_memory_scaling_tax_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "overtraining_efficiency_ratio_20260411_1753",
+    "title": "overtraining_efficiency_ratio_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "parametric_residual_index_20260411_2240",
+    "title": "parametric_residual_index_20260411_2240",
+    "has_pdf": true
+  },
+  {
+    "dir": "positional_encoding_saturation_20260411_1753",
+    "title": "positional_encoding_saturation_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "pretraining_decay_halflife_20260411_1753",
+    "title": "pretraining_decay_halflife_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "quantization_degradation_index_20260411_0735",
+    "title": "quantization_degradation_index_20260411_0735",
+    "has_pdf": true
+  },
+  {
+    "dir": "representation_transfer_rank_20260411_1753",
+    "title": "representation_transfer_rank_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "residual_stream_bandwidth_bottleneck_20260411_1753",
+    "title": "residual_stream_bandwidth_bottleneck_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "reward_scaling_plateau_20260411_1753",
+    "title": "reward_scaling_plateau_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "sharpness_scale_coefficient_20260411_1753",
+    "title": "sharpness_scale_coefficient_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "simplicity_bias_training_dynamics_20260411_2220",
+    "title": "simplicity_bias_training_dynamics_20260411_2220",
+    "has_pdf": true
+  },
+  {
+    "dir": "synthetic_data_bootstrapping_ceiling_20260412_0100",
+    "title": "synthetic_data_bootstrapping_ceiling_20260412_0100",
+    "has_pdf": true
+  },
+  {
+    "dir": "test_time_vs_train_time_20260411_1753",
+    "title": "test_time_vs_train_time_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "tokenizer_hidden_scaling_20260412_0410",
+    "title": "tokenizer_hidden_scaling_20260412_0410",
+    "has_pdf": true
+  },
+  {
+    "dir": "training_instability_onset_20260411_1753",
+    "title": "training_instability_onset_20260411_1753",
+    "has_pdf": true
+  },
+  {
+    "dir": "warmup_criticality_index_20260411_2100",
+    "title": "warmup_criticality_index_20260411_2100",
+    "has_pdf": true
+  },
+  {
+    "dir": "weak_to_strong_supervision_efficiency_20260412_0300",
+    "title": "weak_to_strong_supervision_efficiency_20260412_0300",
+    "has_pdf": true
+  },
+  {
+    "dir": "zero_shot_only_real_benchmark_20260411_1955",
+    "title": "zero_shot_only_real_benchmark_20260411_1955",
+    "has_pdf": true
+  }
+]

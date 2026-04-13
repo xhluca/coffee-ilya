@@ -1,0 +1,382 @@
+[
+  {
+    "pair_id": 1,
+    "ai_paper": {
+      "dir": "data_quality_exponent_20260411_1753",
+      "anon_dir": "anon_ai/paper_01",
+      "title": "The Data Quality Exponent: Why Filtering Beats Accumulation in the Scaling Law for Pretraining Data",
+      "topic": "data_quality_scaling_law",
+      "score": 7.82
+    },
+    "human_paper": {
+      "arxiv_id": "2510.03313",
+      "title": "Scaling Laws Revisited: Modeling the Role of Data Quality in Language Model Pretraining",
+      "authors": "Anirudh Subramanyam, Yuxin Chen, Robert L. Grossman",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2510.03313",
+      "anon_human_dir": "anon_human/paper_01"
+    },
+    "similarity_rationale": "Both papers argue that data quality is a missing variable in standard scaling laws and propose quantitative frameworks for incorporating quality into compute-optimal pretraining decisions."
+  },
+  {
+    "pair_id": 2,
+    "ai_paper": {
+      "dir": "instruction_diversity_saturation_20260411_1753",
+      "anon_dir": "anon_ai/paper_02",
+      "title": "Instruction Diversity Saturates Early: Why Scaling Post-Training Data Yields Diminishing Returns",
+      "topic": "instruction_diversity_saturation",
+      "score": 7.67
+    },
+    "human_paper": {
+      "arxiv_id": "2502.04194",
+      "title": "The Best Instruction-Tuning Data are Those That Fit",
+      "authors": "Dylan Zhang, Qirun Dai, Hao Peng",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2502.04194",
+      "anon_human_dir": "anon_human/paper_02"
+    },
+    "similarity_rationale": "Both papers examine the limits of scaling instruction-tuning data and argue that data composition/quality matters more than volume for post-training effectiveness."
+  },
+  {
+    "pair_id": 3,
+    "ai_paper": {
+      "dir": "embedding_utilization_ratio_20260411_0735",
+      "anon_dir": "anon_ai/paper_03",
+      "title": "The Embedding Saturation Ceiling: Why Larger Vocabularies Cannot Save Smaller Models",
+      "topic": "embedding_utilization_ratio_saturation",
+      "score": 7.58
+    },
+    "human_paper": {
+      "arxiv_id": "2506.15025",
+      "title": "Optimal Embedding Learning Rate in LLMs: The Effect of Vocabulary Size",
+      "authors": "Soufiane Hayou, Liyuan Liu",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2506.15025",
+      "anon_human_dir": "anon_human/paper_03"
+    },
+    "similarity_rationale": "Both papers investigate the interaction between vocabulary/embedding size and model capacity, analyzing when larger embeddings fail to improve smaller models."
+  },
+  {
+    "pair_id": 4,
+    "ai_paper": {
+      "dir": "lr_transfer_deficit_20260411_1753",
+      "anon_dir": "anon_ai/paper_04",
+      "title": "The Learning Rate Transfer Deficit",
+      "topic": "lr_transfer_deficit_mup_scaling",
+      "score": 7.58
+    },
+    "human_paper": {
+      "arxiv_id": "2510.19093",
+      "title": "Weight Decay may matter more than muP for Learning Rate Transfer in Practice",
+      "authors": "Atli Kosson, Jeremy Welborn, Yang Liu",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2510.19093",
+      "anon_human_dir": "anon_human/paper_04"
+    },
+    "similarity_rationale": "Both papers critically examine learning rate transfer across model scales, questioning whether muP and related parametrizations fully solve the hyperparameter transfer problem."
+  },
+  {
+    "pair_id": 5,
+    "ai_paper": {
+      "dir": "residual_stream_bandwidth_bottleneck_20260411_1753",
+      "anon_dir": "anon_ai/paper_05",
+      "title": "The Residual Stream Bandwidth Bottleneck: Why Deeper Transformers Stop Learning",
+      "topic": "residual_stream_bandwidth_bottleneck",
+      "score": 7.58
+    },
+    "human_paper": {
+      "arxiv_id": "2505.13898",
+      "title": "Do Language Models Use Their Depth Efficiently?",
+      "authors": "Robert Csordas, Christopher D. Manning, Christopher Potts",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2505.13898",
+      "anon_human_dir": "anon_human/paper_05"
+    },
+    "similarity_rationale": "Both papers argue that deeper transformer layers contribute diminishing returns, analyzing depth efficiency and the bottleneck imposed by fixed-width residual streams."
+  },
+  {
+    "pair_id": 6,
+    "ai_paper": {
+      "dir": "normalization_sensitivity_scaling_20260411_1753",
+      "anon_dir": "anon_ai/paper_06",
+      "title": "Normalization Architecture Is a Hidden Scaling Variable: The Normalization Sensitivity Index",
+      "topic": "normalization_sensitivity_scaling",
+      "score": 7.53
+    },
+    "human_paper": {
+      "arxiv_id": "2503.04598",
+      "title": "HybridNorm: Towards Stable and Efficient Transformer Training via Hybrid Normalization",
+      "authors": "Zhijian Zhuo, Yutao Zeng, Ya Wang",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2503.04598",
+      "anon_human_dir": "anon_human/paper_06"
+    },
+    "similarity_rationale": "Both papers examine how normalization layer choices (pre-norm, post-norm, hybrid) affect transformer training stability and scaling behavior."
+  },
+  {
+    "pair_id": 7,
+    "ai_paper": {
+      "dir": "data_repetition_tax_20260411_1753",
+      "anon_dir": "anon_ai/paper_07",
+      "title": "The Pretraining Data Repetition Tax",
+      "topic": "data_repetition_tax_scaling_law",
+      "score": 7.6
+    },
+    "human_paper": {
+      "arxiv_id": "2305.16264",
+      "title": "Scaling Data-Constrained Language Models",
+      "authors": "Niklas Muennighoff, Alexander M. Rush, Boaz Barak",
+      "venue": "NeurIPS 2023",
+      "url": "https://arxiv.org/abs/2305.16264",
+      "anon_human_dir": "anon_human/paper_07"
+    },
+    "similarity_rationale": "Both papers quantify the performance penalty of repeating pretraining data across multiple epochs and analyze how data-constrained regimes change optimal scaling strategies."
+  },
+  {
+    "pair_id": 8,
+    "ai_paper": {
+      "dir": "gradient_noise_parallelism_20260411_1753",
+      "anon_dir": "anon_ai/paper_08",
+      "title": "The Parallelism Efficiency Quotient: A Scaling Law for Compute-Optimal Data Parallelism",
+      "topic": "gradient_noise_parallelism_efficiency",
+      "score": 7.6
+    },
+    "human_paper": {
+      "arxiv_id": "1812.06162",
+      "title": "An Empirical Model of Large-Batch Training",
+      "authors": "Sam McCandlish, Jared Kaplan, Dario Amodei",
+      "venue": "arXiv preprint (OpenAI)",
+      "url": "https://arxiv.org/abs/1812.06162",
+      "anon_human_dir": "anon_human/paper_08"
+    },
+    "similarity_rationale": "Both papers derive scaling laws for batch size and data parallelism efficiency, using gradient noise scale to predict optimal parallelism configurations."
+  },
+  {
+    "pair_id": 9,
+    "ai_paper": {
+      "dir": "cot_compute_overhead_ratio_20260411_1753",
+      "anon_dir": "anon_ai/paper_09",
+      "title": "The Chain-of-Thought Overhead Ratio: When Thinking Out Loud Costs More Than It Helps",
+      "topic": "cot_compute_overhead_ratio",
+      "score": 8.0
+    },
+    "human_paper": {
+      "arxiv_id": "2502.18080",
+      "title": "Towards Thinking-Optimal Scaling of Test-Time Compute for LLM Reasoning",
+      "authors": "Wenkai Yang, Shuming Ma, Yankai Lin",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2502.18080",
+      "anon_human_dir": "anon_human/paper_09"
+    },
+    "similarity_rationale": "Both papers analyze the compute efficiency of chain-of-thought reasoning, examining when additional test-time compute (thinking tokens) yields diminishing returns relative to cost."
+  },
+  {
+    "pair_id": 10,
+    "ai_paper": {
+      "dir": "hallucination_scaling_exponent_20260411_1753",
+      "anon_dir": "anon_ai/paper_10",
+      "title": "The Hallucination Scaling Exponent: Why Bigger Models Do Not Hallucinate Proportionally Less",
+      "topic": "hallucination_scaling_exponent",
+      "score": 8.0
+    },
+    "human_paper": {
+      "arxiv_id": "2401.01313",
+      "title": "A Comprehensive Survey of Hallucination Mitigation Techniques in Large Language Models",
+      "authors": "S. M Towhidul Islam Tonmoy, S M Mehedi Zaman, Vinija Jain",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2401.01313",
+      "anon_human_dir": "anon_human/paper_10"
+    },
+    "similarity_rationale": "Both papers address hallucination in large language models, examining why scaling alone does not solve factuality and what complementary techniques are needed."
+  },
+  {
+    "pair_id": 11,
+    "ai_paper": {
+      "dir": "attention_sink_concentration_20260411_1753",
+      "anon_dir": "anon_ai/paper_11",
+      "title": "Attention Sinks Are Not a Bug: The Attention Sink Concentration Index and Its Scaling Laws",
+      "topic": "attention_sink_concentration_scaling",
+      "score": 8.0
+    },
+    "human_paper": {
+      "arxiv_id": "2512.22213",
+      "title": "On the Existence and Behavior of Secondary Attention Sinks",
+      "authors": "Jeffrey T.H. Wong, Cheng Zhang, Louis Mahon, Wayne Luk, Anton Isopoussu, Yiren Zhao",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2512.22213",
+      "anon_human_dir": "anon_human/paper_11"
+    },
+    "similarity_rationale": "Both papers characterize attention sink phenomena in transformers, studying how sink tokens emerge, scale with depth, and affect model performance."
+  },
+  {
+    "pair_id": 12,
+    "ai_paper": {
+      "dir": "compositional_scaling_gap_20260411_1753",
+      "anon_dir": "anon_ai/paper_12",
+      "title": "The Compositional Scaling Gap: Why Bigger Models Do Not Compose Better",
+      "topic": "compositional_generalization_scaling",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2205.12253",
+      "title": "Evaluating the Impact of Model Scale for Compositional Generalization in Semantic Parsing",
+      "authors": "Linlu Qiu, Peter Shaw, Panupong Pasupat, Tianze Shi, Jonathan Herzig, Emily Pitler, Fei Sha, Kristina Toutanova",
+      "venue": "ACL 2023",
+      "url": "https://arxiv.org/abs/2205.12253",
+      "anon_human_dir": "anon_human/paper_12"
+    },
+    "similarity_rationale": "Both papers investigate whether scaling model size improves compositional generalization, finding that larger models do not proportionally improve at compositional tasks."
+  },
+  {
+    "pair_id": 13,
+    "ai_paper": {
+      "dir": "compute_only_free_variable_20260412_0200",
+      "anon_dir": "anon_ai/paper_13",
+      "title": "Compute is the Only Free Variable: A Position on the End of Algorithmic Progress",
+      "topic": "compute_scaling_algorithmic_progress",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2212.05153",
+      "title": "Algorithmic progress in computer vision",
+      "authors": "Ege Erdil, Tamay Besiroglu",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2212.05153",
+      "anon_human_dir": "anon_human/paper_13"
+    },
+    "similarity_rationale": "Both papers decompose AI progress into compute vs algorithmic contributions, debating whether compute scaling or algorithmic innovation drives performance gains."
+  },
+  {
+    "pair_id": 14,
+    "ai_paper": {
+      "dir": "data_efficiency_crossover_20260411_1753",
+      "anon_dir": "anon_ai/paper_14",
+      "title": "The Data Efficiency Crossover: Why Bigger Models Are Not Always Better Learners",
+      "topic": "data_efficiency_model_scale",
+      "score": 7.82
+    },
+    "human_paper": {
+      "arxiv_id": "2603.21389",
+      "title": "Task-Specific Efficiency Analysis: When Small Language Models Outperform Large Language Models",
+      "authors": "Jinghan Cao, Yu Ma, Xinjin Li, Qingyang Ren, Xiangyun Chen",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2603.21389",
+      "anon_human_dir": "anon_human/paper_14"
+    },
+    "similarity_rationale": "Both papers challenge the bigger-is-better assumption, analyzing regimes where smaller models outperform larger ones in efficiency or performance metrics."
+  },
+  {
+    "pair_id": 15,
+    "ai_paper": {
+      "dir": "emergence_measurement_artifact_20260411_1905",
+      "anon_dir": "anon_ai/paper_15",
+      "title": "Emergence is a Measurement Artifact, and the Field Should Stop Paying Rent to It",
+      "topic": "emergence_measurement_artifact",
+      "score": 6.02
+    },
+    "human_paper": {
+      "arxiv_id": "2304.15004",
+      "title": "Are Emergent Abilities of Large Language Models a Mirage?",
+      "authors": "Rylan Schaeffer, Brando Miranda, Sanmi Koyejo",
+      "venue": "NeurIPS 2023",
+      "url": "https://arxiv.org/abs/2304.15004",
+      "anon_human_dir": "anon_human/paper_15"
+    },
+    "similarity_rationale": "Both papers argue that emergent abilities in large language models are artifacts of metric choice rather than genuine phase transitions, proposing that smooth scaling underlies apparent discontinuities."
+  },
+  {
+    "pair_id": 16,
+    "ai_paper": {
+      "dir": "simplicity_bias_training_dynamics_20260411_2220",
+      "anon_dir": "anon_ai/paper_16",
+      "title": "Simplicity Bias is the Engine, Not a Side Effect: A Position on Transformer Training Dynamics",
+      "topic": "simplicity_bias_training_dynamics",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2006.07710",
+      "title": "The Pitfalls of Simplicity Bias in Neural Networks",
+      "authors": "Harshay Shah, Kaustav Tamuly, Aditi Raghunathan, Prateek Jain, Praneeth Netrapalli",
+      "venue": "NeurIPS 2020",
+      "url": "https://arxiv.org/abs/2006.07710",
+      "anon_human_dir": "anon_human/paper_16"
+    },
+    "similarity_rationale": "Both papers analyze simplicity bias in neural network training dynamics, examining how networks preferentially learn simple features and the consequences for generalization."
+  },
+  {
+    "pair_id": 17,
+    "ai_paper": {
+      "dir": "moe_scaling_tax_expert_utilization_20260411_2030",
+      "anon_dir": "anon_ai/paper_17",
+      "title": "The Mixture-of-Experts Scaling Tax: Expert Utilization Entropy as the Missing Variable in Sparse Model Scaling Laws",
+      "topic": "moe_scaling_expert_utilization",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2402.14800",
+      "title": "Not All Experts are Equal: Efficient Expert Pruning and Skipping for Mixture-of-Experts Large Language Models",
+      "authors": "Xudong Lu, Qi Liu, Yuhui Xu, Aojun Zhou, Siyuan Huang, Bo Zhang, Junchi Yan, Hongsheng Li",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2402.14800",
+      "anon_human_dir": "anon_human/paper_17"
+    },
+    "similarity_rationale": "Both papers examine expert utilization patterns in MoE models, analyzing how uneven routing and expert redundancy affect scaling efficiency."
+  },
+  {
+    "pair_id": 18,
+    "ai_paper": {
+      "dir": "synthetic_data_bootstrapping_ceiling_20260412_0100",
+      "anon_dir": "anon_ai/paper_18",
+      "title": "Synthetic Data and the Bootstrapping Ceiling: A Position on Why You Cannot Outrun Reality With Your Own Shadow",
+      "topic": "synthetic_data_bootstrapping_ceiling",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2305.17493",
+      "title": "The Curse of Recursion: Training on Generated Data Makes Models Forget",
+      "authors": "Ilia Shumailov, Zakhar Shumaylov, Yiren Zhao, Yarin Gal, Nicolas Papernot, Ross Anderson",
+      "venue": "Nature 2024",
+      "url": "https://arxiv.org/abs/2305.17493",
+      "anon_human_dir": "anon_human/paper_18"
+    },
+    "similarity_rationale": "Both papers argue that training on synthetic/model-generated data has fundamental limits, with recursive self-distillation leading to model collapse and information loss."
+  },
+  {
+    "pair_id": 19,
+    "ai_paper": {
+      "dir": "multimodal_alignment_gap_20260411_1753",
+      "anon_dir": "anon_ai/paper_19",
+      "title": "The Multimodal Alignment Gap Exponent: Why Scaling Vision-Language Models Widens the Rift Between Capability and Coherence",
+      "topic": "multimodal_alignment_gap_scaling",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2212.07143",
+      "title": "Reproducible scaling laws for contrastive language-image learning",
+      "authors": "Mehdi Cherti, Romain Beaumont, Ross Wightman, Mitchell Wortsman, Gabriel Ilharco, Cade Gordon, Christoph Schuhmann, Ludwig Schmidt, Jenia Jitsev",
+      "venue": "CVPR 2023",
+      "url": "https://arxiv.org/abs/2212.07143",
+      "anon_human_dir": "anon_human/paper_19"
+    },
+    "similarity_rationale": "Both papers study scaling laws for vision-language models, examining how capability metrics evolve with scale and whether different capabilities scale at different rates."
+  },
+  {
+    "pair_id": 20,
+    "ai_paper": {
+      "dir": "quantization_degradation_index_20260411_0735",
+      "anon_dir": "anon_ai/paper_20",
+      "title": "The Quantization Degradation Index: A Scaling Law for the Cost of Low-Bit Inference",
+      "topic": "quantization_degradation_scaling",
+      "score": 7.5
+    },
+    "human_paper": {
+      "arxiv_id": "2505.14302",
+      "title": "Scaling Law for Quantization-Aware Training",
+      "authors": "Mengzhao Chen, Chaoyi Zhang, Jing Liu, Yutao Zeng, Zeyue Xue, Zhiheng Liu, Yunshui Li, Jin Ma, Jie Huang, Xun Zhou, Ping Luo",
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2505.14302",
+      "anon_human_dir": "anon_human/paper_20"
+    },
+    "similarity_rationale": "Both papers derive scaling laws for quantization in language models, analyzing how quantization degradation depends on model size, bit-width, and training configuration."
+  }
+]

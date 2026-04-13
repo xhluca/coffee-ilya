@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Ilya - Document Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg-0: #0b0e13;
+  --bg-1: #0d1117;
+  --bg-2: #151b23;
+  --bg-3: #1c2129;
+  --bg-4: #242b35;
+  --bg-hover: #2a3140;
+  --border-0: #1e252e;
+  --border-1: #2d3545;
+  --border-2: #3d4555;
+  --text-0: #f0f3f6;
+  --text-1: #c9d1d9;
+  --text-2: #8b949e;
+  --text-3: #6e7681;
+
+  --blue: #58a6ff;
+  --blue-dim: rgba(56, 139, 253, 0.15);
+  --green: #3fb950;
+  --green-dim: rgba(46, 160, 67, 0.15);
+  --orange: #d29922;
+  --orange-dim: rgba(187, 128, 9, 0.12);
+  --red: #f85149;
+  --purple: #bc8cff;
+  --purple-dim: rgba(163, 113, 247, 0.12);
+  --cyan: #39d2c0;
+  --cyan-dim: rgba(57, 210, 192, 0.12);
+  --yellow: #e3b341;
+  --gold: #f0c040;
+  --gold-dim: rgba(240, 192, 64, 0.10);
+  --gold-border: rgba(240, 192, 64, 0.35);
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { height: 100%; }
+body {
+  min-height: 100%;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--blue-dim);
+  color: var(--text-0);
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ============================================================
+   SITE NAV
+   ============================================================ */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: #07090c;
+  border-bottom: 1px solid #1a1f27;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 9999;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.site-nav-brand {
+  color: #f0c040;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.3px;
+}
+.site-nav-brand:hover { color: #f5d060; text-decoration: none; }
+.site-nav-links {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.site-nav-links a {
+  color: #6e7681;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color .15s;
+}
+.site-nav-links a:hover { color: #c9d1d9; }
+.site-nav-links a.active { color: #f0f3f6; font-weight: 700; }
+
+/* ============================================================
+   DOC SELECTOR BAR
+   ============================================================ */
+.doc-selector {
+  position: fixed;
+  top: 33px;
+  left: 0;
+  right: 0;
+  height: 38px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  z-index: 9998;
+  overflow-x: auto;
+}
+
+.doc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s var(--ease);
+}
+.doc-pill:hover {
+  color: var(--text-1);
+  background: var(--bg-3);
+  text-decoration: none;
+}
+.doc-pill.active {
+  color: var(--gold);
+  background: var(--gold-dim);
+  border-color: var(--gold-border);
+}
+
+/* ============================================================
+   CONTENT AREA
+   ============================================================ */
+.content-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 90px 28px 80px 28px;
+}
+
+/* ============================================================
+   LANDING PAGE (no file selected)
+   ============================================================ */
+.landing {
+  padding-top: 40px;
+}
+
+.landing h1 {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-0);
+  margin-bottom: 8px;
+}
+.landing h1 span { color: var(--gold); }
+
+.landing-subtitle {
+  color: var(--text-2);
+  font-size: 15px;
+  margin-bottom: 32px;
+}
+
+.doc-card {
+  display: block;
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  transition: all 0.15s var(--ease);
+  text-decoration: none;
+}
+.doc-card:hover {
+  border-color: var(--border-2);
+  background: var(--bg-3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  text-decoration: none;
+}
+.doc-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-0);
+  margin-bottom: 4px;
+}
+.doc-card-file {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.doc-card-desc {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   LOADING / ERROR
+   ============================================================ */
+.loading {
+  text-align: center;
+  padding: 80px 0;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-1);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error {
+  text-align: center;
+  padding: 80px 0;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+/* ============================================================
+   MARKDOWN RENDERED CONTENT
+   ============================================================ */
+.md-body {
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.75;
+  word-wrap: break-word;
+}
+
+/* Headings */
+.md-body h1 {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 48px 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-1);
+  letter-spacing: -0.5px;
+}
+.md-body h1:first-child {
+  margin-top: 0;
+}
+
+.md-body h2 {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 40px 0 12px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-0);
+  letter-spacing: -0.3px;
+}
+
+.md-body h3 {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-0);
+  margin: 32px 0 10px 0;
+}
+
+.md-body h4 {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-0);
+  margin: 24px 0 8px 0;
+}
+
+.md-body h5, .md-body h6 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 20px 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Paragraphs */
+.md-body p {
+  margin: 0 0 16px 0;
+}
+
+/* Lists */
+.md-body ul, .md-body ol {
+  margin: 0 0 16px 0;
+  padding-left: 24px;
+}
+.md-body li {
+  margin-bottom: 4px;
+}
+.md-body li > ul, .md-body li > ol {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+/* Strong / Em */
+.md-body strong {
+  color: var(--text-0);
+  font-weight: 600;
+}
+.md-body em {
+  font-style: italic;
+  color: var(--text-2);
+}
+
+/* Links */
+.md-body a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.md-body a:hover {
+  text-decoration: underline;
+}
+
+/* Inline code */
+.md-body code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  color: var(--cyan);
+}
+
+/* Code blocks */
+.md-body pre {
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin: 0 0 16px 0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.md-body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+/* Blockquotes */
+.md-body blockquote {
+  border-left: 3px solid var(--gold);
+  margin: 0 0 16px 0;
+  padding: 12px 20px;
+  background: var(--gold-dim);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--text-2);
+}
+.md-body blockquote p {
+  margin-bottom: 8px;
+}
+.md-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Horizontal rules */
+.md-body hr {
+  border: none;
+  height: 1px;
+  background: var(--border-1);
+  margin: 32px 0;
+}
+
+/* Tables */
+.md-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  overflow-x: auto;
+  display: block;
+}
+.md-body thead {
+  display: table-header-group;
+}
+.md-body tbody {
+  display: table-row-group;
+}
+.md-body tr {
+  display: table-row;
+}
+.md-body th, .md-body td {
+  display: table-cell;
+}
+.md-body table {
+  display: table;
+}
+.md-body th {
+  background: var(--bg-3);
+  color: var(--text-0);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.md-body td {
+  padding: 8px 14px;
+  border: 1px solid var(--border-0);
+  color: var(--text-1);
+}
+.md-body tbody tr:nth-child(even) {
+  background: var(--bg-2);
+}
+.md-body tbody tr:nth-child(odd) {
+  background: var(--bg-1);
+}
+.md-body tbody tr:hover {
+  background: var(--bg-3);
+}
+
+/* Overflow wrapper for wide tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 16px 0;
+  border-radius: var(--radius-md);
+}
+.table-wrap table {
+  margin-bottom: 0;
+}
+
+/* Images */
+.md-body img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  margin: 8px 0;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 600px) {
+  .content-wrap {
+    padding: 82px 16px 48px 16px;
+  }
+  .md-body h1 { font-size: 24px; }
+  .md-body h2 { font-size: 18px; }
+  .md-body pre { padding: 12px 14px; }
+  .doc-selector { gap: 4px; }
+  .doc-pill { padding: 4px 10px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Site Nav -->
+<nav class="site-nav">
+  <a href="./" class="site-nav-brand">Coffee Ilya</a>
+  <div class="site-nav-links">
+    <a href="./">Home</a>
+    <a href="viewer/">Viewer</a>
+    <a href="papers_browser.html">Papers</a>
+    <a href="review_experiment/">Experiment</a>
+    <a href="presentation.html">Slides</a>
+  </div>
+</nav>
+
+<!-- Document Selector Bar -->
+<div class="doc-selector">
+  <a class="doc-pill" href="doc.html?file=coffee_ilya_deep_dive.md" data-file="coffee_ilya_deep_dive.md">Deep Dive</a>
+  <a class="doc-pill" href="doc.html?file=starbucks_ilya_analysis.md" data-file="starbucks_ilya_analysis.md">Starbucks Ilya</a>
+  <a class="doc-pill" href="doc.html?file=interaction_analysis.md" data-file="interaction_analysis.md">Interactions</a>
+  <a class="doc-pill" href="doc.html?file=position_papers_analysis.md" data-file="position_papers_analysis.md">Position Papers</a>
+</div>
+
+<!-- Content Area -->
+<div class="content-wrap" id="content">
+  <!-- Populated by JavaScript -->
+</div>
+
+<script>
+(function() {
+  const DOCS = [
+    {
+      file: 'coffee_ilya_deep_dive.md',
+      title: 'Deep Dive Analysis',
+      desc: 'Comprehensive analysis of the 3-day Coffee Ilya autonomous session -- architecture, behavior patterns, emergent capabilities, and key findings across 668 peer reviews.'
+    },
+    {
+      file: 'starbucks_ilya_analysis.md',
+      title: 'Starbucks Ilya Analysis',
+      desc: 'Comparative analysis examining the "Starbucks Ilya" persona variant -- how it differs from the baseline, its unique review patterns, and behavioral shifts.'
+    },
+    {
+      file: 'interaction_analysis.md',
+      title: 'Interaction Analysis',
+      desc: 'Deep dive into agent interaction patterns -- tool usage, conversation dynamics, review-to-paper feedback loops, and autonomous decision-making traces.'
+    },
+    {
+      file: 'position_papers_analysis.md',
+      title: 'Position Papers Analysis',
+      desc: 'Analysis of all 53 position papers produced by Coffee Ilya -- thematic clusters, quality assessment, citation patterns, and the top-10 ranked papers.'
+    }
+  ];
+
+  const ALLOWED_FILES = DOCS.map(d => d.file);
+
+  const params = new URLSearchParams(window.location.search);
+  const file = params.get('file');
+  const contentEl = document.getElementById('content');
+
+  // Highlight active pill
+  document.querySelectorAll('.doc-pill').forEach(pill => {
+    if (pill.dataset.file === file) {
+      pill.classList.add('active');
+    }
+  });
+
+  if (!file) {
+    renderLanding();
+  } else if (!ALLOWED_FILES.includes(file)) {
+    renderError('File not found: ' + file);
+  } else {
+    renderDocument(file);
+  }
+
+  function renderLanding() {
+    document.title = 'Coffee Ilya - Analysis Documents';
+    let html = '<div class="landing">';
+    html += '<h1><span>Analysis</span> Documents</h1>';
+    html += '<p class="landing-subtitle">Select a document below to read the full formatted analysis.</p>';
+    DOCS.forEach(doc => {
+      html += '<a class="doc-card" href="doc.html?file=' + encodeURIComponent(doc.file) + '">';
+      html += '<div class="doc-card-title">' + escapeHtml(doc.title) + '</div>';
+      html += '<div class="doc-card-file">' + escapeHtml(doc.file) + '</div>';
+      html += '<div class="doc-card-desc">' + escapeHtml(doc.desc) + '</div>';
+      html += '</a>';
+    });
+    html += '</div>';
+    contentEl.innerHTML = html;
+  }
+
+  function renderError(msg) {
+    contentEl.innerHTML = '<div class="error">' + escapeHtml(msg) + '</div>';
+  }
+
+  function renderDocument(filename) {
+    // Set page title
+    const docMeta = DOCS.find(d => d.file === filename);
+    if (docMeta) {
+      document.title = docMeta.title + ' - Coffee Ilya';
+    }
+
+    contentEl.innerHTML = '<div class="loading"><div class="loading-spinner"></div><br>Loading document...</div>';
+
+    fetch(filename)
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch: ' + res.status);
+        return res.text();
+      })
+      .then(md => {
+        const html = marked.parse(md);
+        contentEl.innerHTML = '<div class="md-body">' + html + '</div>';
+      })
+      .catch(err => {
+        renderError('Could not load document: ' + err.message);
+      });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+})();
+</script>
+
+</body>
+</html>
