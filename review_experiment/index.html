@@ -46,10 +46,10 @@
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Fira Code', 'Cascadia Code', monospace;
 
-  --topbar-h: 40px;
-  --infobar-h: 26px;
+  --topbar-h: 48px;
+  --infobar-h: 31px;
   --progressbar-h: 4px;
-  --judgment-h: 52px;
+  --judgment-h: 62px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
@@ -70,7 +70,7 @@ body {
     radial-gradient(ellipse at 50% 80%, rgba(57, 210, 192, 0.02) 0%, transparent 50%);
   color: var(--text-1);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 15.6px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -352,20 +352,20 @@ body {
    ============================================================ */
 .judgment-panel {
   background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
-  border-top: 1px solid var(--border-1);
-  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-1);
+  padding: 8px 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-shrink: 0;
-  box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   position: relative;
   min-height: 0;
 }
 .judgment-panel::before {
   content: '';
   position: absolute;
-  top: -1px;
+  bottom: -1px;
   left: 0;
   right: 0;
   height: 1px;
@@ -745,6 +745,43 @@ kbd {
   .keyboard-hint { display: none; }
 }
 
+/* ── Merged topbar ── */
+.topbar-merged {
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 0 12px;
+}
+.topbar-merged .judgment-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.topbar-merged .submit-section { gap: 8px; }
+.topbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-1);
+  flex-shrink: 0;
+}
+.topbar-spacer { flex: 1; min-width: 0; }
+
+/* ── 20% larger chrome UI (applied globally) ── */
+.topbar-title { font-size: 14px; }
+.nav-btn { font-size: 14px; width: 32px; height: 32px; }
+.pair-select { font-size: 13px; height: 32px; padding: 2px 8px; }
+.progress-badge { font-size: 12px; padding: 3px 10px; }
+.btn-sm { font-size: 12px; padding: 4px 10px; }
+.info-topic { font-size: 12px; padding: 2px 8px; }
+.info-rationale { font-size: 12px; }
+.judgment-label { font-size: 11px; }
+.radio-option { font-size: 14px; padding: 5px 14px; }
+.conf-btn { font-size: 14px; width: 32px; height: 32px; }
+.btn-submit { font-size: 14px; padding: 7px 18px; }
+.saved-indicator { font-size: 11px; }
+.judgment-divider { height: 24px; }
+.pdf-label, .pdf-label-enhanced { font-size: 13px !important; }
+
 /* ── Site Nav ── */
 .site-nav{position:fixed;top:0;left:0;right:0;height:32px;background:#07090c;border-bottom:1px solid #1a1f27;display:flex;align-items:center;padding:0 16px;z-index:9999;font-size:12px;font-family:var(--font-mono);}
 .site-nav-brand{color:#f0c040;font-weight:700;text-decoration:none;letter-spacing:-0.3px;}
@@ -1014,17 +1051,43 @@ kbd {
 </div>
 
 <div id="app" style="display:none; height:100%; flex-direction:column;">
-  <!-- Top bar -->
-  <div class="topbar">
+  <!-- Unified top bar: nav + judgment + actions -->
+  <div class="topbar topbar-merged">
     <div class="topbar-title">Human vs AI: <span>Can You Tell?</span></div>
     <div class="nav-group">
       <button class="nav-btn" id="btn-prev" title="Previous pair">&larr;</button>
       <select class="pair-select" id="pair-select"></select>
       <button class="nav-btn" id="btn-next" title="Next pair">&rarr;</button>
       <div class="progress-badge">
-        <span class="done" id="judged-count">0</span><span>/</span><span id="total-count">10</span> judged
+        <span class="done" id="judged-count">0</span><span>/</span><span id="total-count">10</span>
       </div>
     </div>
+    <div class="topbar-divider"></div>
+    <div class="judgment-section">
+      <div class="judgment-label">AI?</div>
+      <div class="radio-group" id="guess-group">
+        <label class="radio-option" id="opt-a">
+          <input type="radio" name="guess" value="A">A</label>
+        <label class="radio-option" id="opt-b">
+          <input type="radio" name="guess" value="B">B</label>
+      </div>
+    </div>
+    <div class="topbar-divider"></div>
+    <div class="judgment-section">
+      <div class="judgment-label">Conf <span style="opacity:0.6">(opt)</span></div>
+      <div class="confidence-group" id="conf-group">
+        <button class="conf-btn" data-val="1">1</button>
+        <button class="conf-btn" data-val="2">2</button>
+        <button class="conf-btn" data-val="3">3</button>
+        <button class="conf-btn" data-val="4">4</button>
+        <button class="conf-btn" data-val="5">5</button>
+      </div>
+    </div>
+    <div class="judgment-section submit-section">
+      <button class="btn-submit" id="btn-save" disabled>Save</button>
+      <span class="saved-indicator" id="saved-indicator" style="display:none">Saved</span>
+    </div>
+    <div class="topbar-spacer"></div>
     <div class="reviewer-badge" id="reviewer-badge" style="display:none">
       <span class="reviewer-icon">&#9679;</span>
       <span id="reviewer-display-name"></span>
@@ -1034,8 +1097,8 @@ kbd {
       <span id="server-status-text">offline</span>
     </div>
     <div class="topbar-actions">
-      <button class="btn-sm btn-reveal" id="btn-reveal">Reveal Results</button>
-      <button class="btn-sm btn-export" id="btn-export">Export JSON</button>
+      <button class="btn-sm btn-reveal" id="btn-reveal">Reveal</button>
+      <button class="btn-sm btn-export" id="btn-export">Export</button>
     </div>
   </div>
 
@@ -1051,6 +1114,7 @@ kbd {
     <div class="progress-bar-track">
       <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
     </div>
+
     <!-- PDF viewers -->
     <div class="pdf-viewer">
       <div class="pdf-panel">
@@ -1066,41 +1130,6 @@ kbd {
           <span class="label-verdict" id="verdict-b" style="display:none"></span>
         </div>
         <iframe class="pdf-embed" id="pdf-b"></iframe>
-      </div>
-    </div>
-
-    <!-- Judgment panel -->
-    <div class="judgment-panel">
-      <div class="judgment-section">
-        <div class="judgment-label">AI?</div>
-        <div class="radio-group" id="guess-group">
-          <label class="radio-option" id="opt-a">
-            <input type="radio" name="guess" value="A">A</label>
-          <label class="radio-option" id="opt-b">
-            <input type="radio" name="guess" value="B">B</label>
-        </div>
-      </div>
-      <div class="judgment-divider"></div>
-      <div class="judgment-section">
-        <div class="judgment-label">Conf</div>
-        <div class="confidence-group" id="conf-group">
-          <button class="conf-btn" data-val="1">1</button>
-          <button class="conf-btn" data-val="2">2</button>
-          <button class="conf-btn" data-val="3">3</button>
-          <button class="conf-btn" data-val="4">4</button>
-          <button class="conf-btn" data-val="5">5</button>
-        </div>
-      </div>
-      <div class="judgment-divider"></div>
-      <div class="judgment-section rationale-input">
-        <textarea id="rationale" placeholder="Rationale (optional)"></textarea>
-      </div>
-      <div class="judgment-section submit-section">
-        <button class="btn-submit" id="btn-save" disabled>Save</button>
-        <span class="saved-indicator" id="saved-indicator" style="display:none">Saved</span>
-      </div>
-      <div class="keyboard-hint">
-        <kbd>A</kbd><kbd>B</kbd> <kbd>1</kbd>-<kbd>5</kbd> <kbd>&larr;</kbd><kbd>&rarr;</kbd> <kbd>Enter</kbd>
       </div>
     </div>
   </div>
@@ -1172,19 +1201,21 @@ function seedRandom(seed) {
 
 function getAssignment(pair) {
   // Returns { a: {source, path}, b: {source, path} }
+  // PDFs are pre-assigned to pdfs/<pair_id><a|b>.pdf by rename_to_pair_ab.py
+  // using the same seedRandom() function so A/B position is deterministic.
   const aiIsA = seedRandom(pair.pair_id);
-  const aiPath = pair.ai_paper.anon_dir + '/main.pdf';
-  const humanPath = pair.human_paper.anon_human_dir + '/anonymized.pdf';
+  const aPath = 'pdfs/' + pair.pair_id + 'a.pdf';
+  const bPath = 'pdfs/' + pair.pair_id + 'b.pdf';
   if (aiIsA) {
     return {
-      a: { source: 'ai', path: aiPath, title: pair.ai_paper.title },
-      b: { source: 'human', path: humanPath, title: pair.human_paper.title },
+      a: { source: 'ai', path: aPath, title: pair.ai_paper.title },
+      b: { source: 'human', path: bPath, title: pair.human_paper.title },
       aiLabel: 'A'
     };
   } else {
     return {
-      a: { source: 'human', path: humanPath, title: pair.human_paper.title },
-      b: { source: 'ai', path: aiPath, title: pair.ai_paper.title },
+      a: { source: 'human', path: aPath, title: pair.human_paper.title },
+      b: { source: 'ai', path: bPath, title: pair.ai_paper.title },
       aiLabel: 'B'
     };
   }
@@ -1297,8 +1328,9 @@ function renderPair() {
   document.getElementById('info-rationale').textContent = pair.similarity_rationale;
 
   // PDFs - paths relative to the server root (server is rooted at meta_ilya/)
-  document.getElementById('pdf-a').src = assign.a.path;
-  document.getElementById('pdf-b').src = assign.b.path;
+  // #pagemode=none hides the outline/bookmarks panel in browser PDF viewers.
+  document.getElementById('pdf-a').src = assign.a.path + '#pagemode=none';
+  document.getElementById('pdf-b').src = assign.b.path + '#pagemode=none';
 
   // Verdicts (shown only when revealed)
   const verdictA = document.getElementById('verdict-a');
@@ -1339,15 +1371,12 @@ function renderJudgmentForm(j) {
     btn.classList.toggle('selected', j && j.confidence === parseInt(btn.dataset.val));
   });
 
-  // Rationale
-  document.getElementById('rationale').value = (j && j.rationale) || '';
-
   // Submit button state
   updateSaveButton();
 
   // Saved indicator
   const indicator = document.getElementById('saved-indicator');
-  if (j && j.guess && j.confidence) {
+  if (j && j.guess) {
     indicator.style.display = '';
     indicator.textContent = 'Saved';
   } else {
@@ -1356,16 +1385,9 @@ function renderJudgmentForm(j) {
 }
 
 function updateSaveButton() {
-  const pair = pairs[currentIdx];
   const guess = document.querySelector('input[name="guess"]:checked');
-  const conf = document.querySelector('.conf-btn.selected');
   const btn = document.getElementById('btn-save');
-
-  if (guess && conf) {
-    btn.disabled = false;
-  } else {
-    btn.disabled = true;
-  }
+  btn.disabled = !guess;
 }
 
 /* ============================================================
@@ -1615,12 +1637,12 @@ function saveCurrentJudgment() {
   const guessEl = document.querySelector('input[name="guess"]:checked');
   const confEl = document.querySelector('.conf-btn.selected');
 
-  if (!guessEl || !confEl) return;
+  if (!guessEl) return;
 
   const judgment = {
     guess: guessEl.value,
-    confidence: parseInt(confEl.dataset.val),
-    rationale: document.getElementById('rationale').value.trim(),
+    confidence: confEl ? parseInt(confEl.dataset.val) : null,
+    rationale: '',
     reviewer: reviewerName,
     timestamp: new Date().toISOString()
   };
